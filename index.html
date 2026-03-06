@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Birda – Discover birds around you</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #1a6ec6;
+      --blue-light: #e8f0fb;
+      --blue-dark:  #134fa0;
+      --green:      #16a34a;
+      --green-light:#dcfce7;
+      --amber:      #d97706;
+      --amber-light:#fef3c7;
+      --text-dark:  #111827;
+      --text-mid:   #4b5563;
+      --text-light: #9ca3af;
+      --bg:         #f0f4f8;
+      --card:       #ffffff;
+      --radius:     16px;
+      --shadow:     0 8px 32px rgba(0,0,0,0.12);
+      --shadow-sm:  0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    #root {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100vh;
+      background: var(--card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ───── Gradient hero background ───── */
+    .hero-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 52%;
+      background: linear-gradient(160deg, #0f4fa8 0%, #1a6ec6 45%, #3b9be3 100%);
+      z-index: 0;
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0; right: 0;
+      height: 60px;
+      background: var(--card);
+      border-radius: 28px 28px 0 0;
+    }
+
+    /* subtle dot pattern */
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* ───── Screen wrapper ───── */
+    .screen {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 0 24px 36px;
+    }
+
+    /* ───── Top bar ───── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 56px;
+      padding-bottom: 8px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+    }
+    .logo-text {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    /* ───── Headline ───── */
+    .headline {
+      text-align: center;
+      margin-top: 20px;
+      margin-bottom: 6px;
+    }
+    .headline h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+    }
+    .headline p {
+      margin-top: 8px;
+      font-size: 15px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.5;
+    }
+
+    /* ───── Stacked preview ───── */
+    .preview-stage {
+      position: relative;
+      height: 300px;
+      margin-top: 32px;
+      flex-shrink: 0;
+    }
+
+    /* Card shared styles */
+    .preview-card {
+      position: absolute;
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* ── Community post (back-left) ── */
+    .card-community {
+      width: 220px;
+      top: 20px;
+      left: -4px;
+      transform: rotate(-5deg);
+      z-index: 1;
+    }
+    .community-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 8px;
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .community-meta { flex: 1; min-width: 0; }
+    .community-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .community-time {
+      font-size: 10px;
+      color: var(--text-light);
+    }
+    .community-photo {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      display: block;
+    }
+    .community-photo-placeholder {
+      width: 100%;
+      height: 100px;
+      background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 50%, #60a5fa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+    .community-caption {
+      padding: 8px 12px 10px;
+    }
+    .community-caption p {
+      font-size: 11px;
+      color: var(--text-dark);
+      line-height: 1.4;
+    }
+    .community-caption p strong {
+      color: var(--blue);
+    }
+    .community-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px 10px;
+    }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    /* ── Map card (back-right) ── */
+    .card-map {
+      width: 190px;
+      height: 200px;
+      top: 8px;
+      right: -4px;
+      transform: rotate(4deg);
+      z-index: 2;
+    }
+    .map-body {
+      width: 100%;
+      height: 100%;
+      background: #e8f4e8;
+      position: relative;
+      overflow: hidden;
+    }
+    /* fake map grid */
+    .map-grid-h, .map-grid-v {
+      position: absolute;
+      background: rgba(0,0,0,0.06);
+    }
+    .map-grid-h { left:0; right:0; height: 1px; }
+    .map-grid-v { top:0; bottom:0; width: 1px; }
+    .map-road {
+      position: absolute;
+      background: rgba(255,255,255,0.7);
+      border-radius: 2px;
+    }
+    .map-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: white;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-dark);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sighting-pin {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .sighting-pin.green { background: var(--green); }
+    .sighting-pin.amber { background: var(--amber); }
+    .sighting-count {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: white;
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--blue);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── Species card (front/centre) ── */
+    .card-species {
+      width: 180px;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+    .species-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--green);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      z-index: 1;
+    }
+    .species-img-wrap {
+      width: 100%;
+      height: 130px;
+      background: linear-gradient(160deg, #f0fdf4 0%, #dcfce7 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+    .species-svg {
+      width: 110px;
+      height: 110px;
+    }
+    .species-name {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      padding: 8px 12px 4px;
+    }
+    .species-sci {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-light);
+      font-style: italic;
+      padding: 0 12px 8px;
+    }
+    .species-log-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 12px 12px;
+      padding: 7px;
+      border: 1.5px solid var(--blue);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      cursor: pointer;
+      background: transparent;
+    }
+
+    /* ───── Dots indicator ───── */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 20px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d1d5db;
+      transition: all 0.3s;
+    }
+    .dot.active {
+      width: 20px;
+      border-radius: 4px;
+      background: var(--blue);
+    }
+
+    /* ───── Bottom CTA ───── */
+    .cta-section {
+      margin-top: auto;
+      padding-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cta-label {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+
+    .btn-apple {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px;
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: -0.2px;
+      transition: opacity 0.15s;
+    }
+    .btn-apple:hover { opacity: 0.88; }
+    .btn-apple svg { flex-shrink: 0; }
+
+    .btn-explore {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      color: var(--blue);
+      border: 1.5px solid var(--blue);
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: -0.1px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-explore:hover {
+      background: var(--blue-light);
+    }
+
+    .terms {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-light);
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+    .terms a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    /* ───── Animated entrance ───── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .anim-1 { animation: fadeUp 0.5s ease 0.05s both; }
+    .anim-2 { animation: fadeUp 0.5s ease 0.15s both; }
+    .anim-3 { animation: fadeUp 0.5s ease 0.30s both; }
+    .anim-4 { animation: fadeUp 0.5s ease 0.45s both; }
+    .anim-5 { animation: fadeUp 0.5s ease 0.60s both; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+/* ── Magpie SVG (simplified bird silhouette) ── */
+const MagpieSVG = () => (
+  <svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg" className="species-svg">
+    {/* body */}
+    <ellipse cx="55" cy="70" rx="28" ry="18" fill="#1a1a1a"/>
+    {/* white belly */}
+    <ellipse cx="52" cy="72" rx="14" ry="10" fill="#f8fafc"/>
+    {/* white wing patch */}
+    <ellipse cx="48" cy="65" rx="10" ry="6" fill="#f8fafc" transform="rotate(-10 48 65)"/>
+    {/* tail */}
+    <path d="M78 72 Q95 80 92 100 Q82 85 72 82 Z" fill="#1a1a1a"/>
+    <path d="M74 74 Q90 85 85 105 Q77 88 68 86 Z" fill="#3b82f6" opacity="0.5"/>
+    {/* head */}
+    <circle cx="32" cy="57" r="13" fill="#1a1a1a"/>
+    {/* eye */}
+    <circle cx="28" cy="54" r="3" fill="white"/>
+    <circle cx="27.5" cy="54" r="1.5" fill="#1a1a1a"/>
+    <circle cx="26.8" cy="53.2" r="0.6" fill="white"/>
+    {/* beak */}
+    <path d="M20 56 L12 53 L14 57 Z" fill="#4b5563"/>
+    {/* legs */}
+    <line x1="50" y1="88" x2="46" y2="100" stroke="#6b7280" strokeWidth="2" strokeLinecap="round"/>
+    <line x1="58" y1="88" x2="62" y2="100" stroke="#6b7280" strokeWidth="2" strokeLinecap="round"/>
+    {/* feet */}
+    <path d="M42 100 L46 100 L48 100 M44 100 L44 104" stroke="#6b7280" strokeWidth="1.5" strokeLinecap="round"/>
+    <path d="M58 100 L62 100 L64 100 M62 100 L62 104" stroke="#6b7280" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
+/* ── Community Post Card ── */
+const CommunityCard = () => (
+  <div className="preview-card card-community">
+    <div className="community-header">
+      <div className="avatar">J</div>
+      <div className="community-meta">
+        <div className="community-name">@jane_birder</div>
+        <div className="community-time">2 minutes ago · St Leonards</div>
+      </div>
+    </div>
+    <div className="community-photo-placeholder">🦜</div>
+    <div className="community-caption">
+      <p>Just spotted a <strong>Common Kingfisher</strong> by the canal! First sighting this year 🎉</p>
+    </div>
+    <div className="community-actions">
+      <span className="action-btn">
+        <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        24
+      </span>
+      <span className="action-btn">
+        <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        6
+      </span>
+    </div>
+  </div>
+);
+
+/* ── Map Card ── */
+const MapCard = () => (
+  <div className="preview-card card-map">
+    <div className="map-body">
+      {/* Road lines */}
+      <div className="map-road" style={{top:'35%',left:0,right:0,height:'10px',transform:'rotate(-8deg)',transformOrigin:'left center'}}/>
+      <div className="map-road" style={{top:'55%',left:0,right:0,height:'7px'}}/>
+      <div className="map-road" style={{left:'30%',top:0,bottom:0,width:'8px'}}/>
+      <div className="map-road" style={{left:'65%',top:0,bottom:0,width:'6px',transform:'rotate(5deg)',transformOrigin:'top center'}}/>
+      {/* Water */}
+      <div style={{position:'absolute',bottom:0,left:0,right:0,height:'28%',background:'linear-gradient(180deg,#bfdbfe,#93c5fd)',opacity:0.7}}/>
+
+      <div className="map-label">
+        <svg width="10" height="10" fill="none" stroke="#1a6ec6" strokeWidth="2.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Nearby sightings
+      </div>
+
+      <div className="sighting-pin" style={{top:'30%',left:'25%'}}>🐦</div>
+      <div className="sighting-pin green" style={{top:'18%',left:'55%'}}>🦅</div>
+      <div className="sighting-pin amber" style={{top:'48%',right:'18%'}}>🦆</div>
+      <div className="sighting-pin" style={{top:'60%',left:'38%'}}>🐦</div>
+
+      <div className="sighting-count">12 nearby</div>
+    </div>
+  </div>
+);
+
+/* ── Species Card ── */
+const SpeciesCard = () => (
+  <div className="preview-card card-species">
+    <div className="species-badge">Common</div>
+    <div className="species-img-wrap">
+      <MagpieSVG />
+    </div>
+    <div className="species-name">Eurasian Magpie</div>
+    <div className="species-sci">Pica pica</div>
+    <button className="species-log-btn">
+      <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      Log sighting
+    </button>
+  </div>
+);
+
+/* ── Apple Logo SVG ── */
+const AppleLogo = () => (
+  <svg width="18" height="18" viewBox="0 0 814 1000" fill="white" xmlns="http://www.w3.org/2000/svg">
+    <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 484 0 382.5 0 284.9c0-172.2 112.4-263.1 222.4-263.1 58.1 0 106.5 38.8 142.9 38.8 35 0 89.9-41.3 156.1-41.3 26.1 0 113.7 2.7 163.4 82.4zm-156 96.3c-7.8-38.8-26.6-73.7-53.8-100.2-27.2-26.4-62.9-43.5-100.3-43.5-3.7 0-7.5.4-11.2.6 14.1 40 46.8 84.9 73 112.3 27.4 29 71.4 59.3 110.9 65.6-6.3-11.7-12.1-23.2-18.6-34.8z"/>
+  </svg>
+);
+
+/* ── Birda Logo Bird ── */
+const BirdLogo = () => (
+  <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" className="logo-icon">
+    <circle cx="18" cy="18" r="18" fill="rgba(255,255,255,0.15)"/>
+    {/* bird silhouette */}
+    <path d="M26 14 Q22 10 16 13 Q12 15 11 20 Q10 25 15 26 Q20 27 24 23 Q28 19 26 14Z" fill="white"/>
+    <path d="M26 14 Q30 11 32 13 Q30 15 26 14Z" fill="white" opacity="0.8"/>
+    <circle cx="14.5" cy="16.5" r="1.2" fill="#1a6ec6"/>
+    <path d="M10 17 L7 15.5 L8.5 18Z" fill="white" opacity="0.9"/>
+  </svg>
+);
+
+/* ═══════════════ Main App ═══════════════ */
+const App = () => {
+  const [activeSlide, setActiveSlide] = useState(1);
+
+  // cycle dots for visual rhythm (doesn't hide cards in stacked view)
+  useEffect(() => {
+    const t = setInterval(() => setActiveSlide(s => (s % 3) + 1), 2400);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <>
+      <div className="hero-bg" />
+      <div className="screen">
+
+        {/* Logo */}
+        <div className="topbar anim-1">
+          <div className="logo">
+            <BirdLogo />
+            <span className="logo-text">birda</span>
+          </div>
+        </div>
+
+        {/* Headline */}
+        <div className="headline anim-2">
+          <h1>Discover birds<br/>around you</h1>
+          <p>Join 200,000 birders. Log sightings,<br/>explore your area, share with the community.</p>
+        </div>
+
+        {/* Stacked preview cards */}
+        <div className="preview-stage anim-3">
+          <CommunityCard />
+          <MapCard />
+          <SpeciesCard />
+        </div>
+
+        {/* Dot indicators */}
+        <div className="dots anim-4">
+          <div className={`dot ${activeSlide === 1 ? 'active' : ''}`} />
+          <div className={`dot ${activeSlide === 2 ? 'active' : ''}`} />
+          <div className={`dot ${activeSlide === 3 ? 'active' : ''}`} />
+        </div>
+
+        {/* CTA buttons */}
+        <div className="cta-section anim-5">
+          <p className="cta-label">Start logging your sightings</p>
+
+          <button className="btn-apple">
+            <AppleLogo />
+            Sign in with Apple
+          </button>
+
+          <button className="btn-explore">
+            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Explore without signing in
+          </button>
+
+          <p className="terms">
+            By continuing you agree to our{' '}
+            <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+          </p>
+        </div>
+
+      </div>
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

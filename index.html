@@ -247,15 +247,17 @@ body {
 
 /* ════════════════════════════════════════════════════
    PREVIEW SECTION
-   FIX: Replaced false-affordance stacked layout with
-   a true swipeable carousel. Dots now reflect real state.
    ════════════════════════════════════════════════════ */
 .preview-section {
   margin-top: var(--sp-8);
   flex-shrink: 0;
+  /* Break out of .screen's 24px side padding so the carousel
+     reaches the screen edges — allows adjacent cards to peek */
+  margin-left:  calc(-1 * var(--sp-6));
+  margin-right: calc(-1 * var(--sp-6));
 }
 
-/* "How Birda works" section label */
+/* "How Birda works" section label — re-inset since section is now full-width */
 .preview-eyebrow {
   text-align: center;
   font-size: var(--t-2xs);
@@ -266,25 +268,32 @@ body {
   margin-bottom: var(--sp-3);
 }
 
-/* Carousel container — clips slides */
+/* Carousel — clips the peeking adjacent cards */
 .carousel {
-  width: 100%;
   overflow: hidden;
-  touch-action: pan-y; /* allow vertical scroll; horizontal = swipe */
+  touch-action: pan-y;
   cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .carousel:active { cursor: grabbing; }
 
-/* Sliding track — transition only on transform */
+/* Sliding track
+   padding: 0 35px — (390 - 320) / 2 = 35px initial offset
+   This centers the active card and creates 23px peek on each side. */
 .carousel-track {
   display: flex;
+  gap: 12px;
+  padding: 0 35px;
   transition: transform 0.40s var(--ease-out);
   will-change: transform;
 }
 
-/* Each slide is full viewport width of the carousel */
+/* Each slide — fixed 320px wide.
+   Cards inside are 288px, leaving 16px breathing room each side.
+   NEVER use width: 100% inside a flex track — it is undefined. */
 .carousel-slide {
-  width: 100%;
+  width: 320px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -324,8 +333,8 @@ body {
   background: var(--surface);
   overflow: hidden;
   box-shadow: var(--elev-3);
-  /* Carousel cards are wider than the old stacked versions */
-  width: 300px;
+  /* 288px = 36×8 — fits inside 320px slide with 16px breathing room each side */
+  width: 288px;
 }
 
 /* ── Community Card ── */
@@ -392,7 +401,7 @@ body {
 
 /* ── Map Card ── */
 .card-map-wrap {
-  width: 300px;
+  width: 288px;
   border-radius: var(--rad-xl);
   background: var(--surface);
   overflow: hidden;
@@ -1106,6 +1115,12 @@ const SpeciesSlide = () => (
    APP
    ════════════════════════════════════════════════════ */
 const SLIDE_COUNT = 3;
+/* Slide width (px) + gap between slides (px).
+   Track offset per slide = SLIDE_W + SLIDE_GAP.
+   Initial padding (35px) in CSS centers the first card:
+     (390 screen - 320 slide) / 2 = 35px */
+const SLIDE_W   = 320;
+const SLIDE_GAP = 12;
 
 const App = () => {
   const [slide, setSlide]   = useState(0);
@@ -1201,7 +1216,7 @@ const App = () => {
           >
             <div
               className="carousel-track"
-              style={{ transform: `translateX(-${slide * 100}%)` }}
+              style={{ transform: `translateX(-${slide * (SLIDE_W + SLIDE_GAP)}px)` }}
               aria-live="polite"
               aria-atomic="true"
               aria-label={slideLabels[slide]}

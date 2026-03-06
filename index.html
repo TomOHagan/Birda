@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- WCAG 1.4.4 FIX: removed user-scalable=no and maximum-scale — users who
+       need to zoom to read text are no longer blocked -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Birda – Discover birds around you</title>
   <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
@@ -12,7 +14,7 @@
    DESIGN SYSTEM
    ════════════════════════════════════════════════════ */
 :root {
-  /* 8pt Spacing Grid — all layout values from this scale */
+  /* 8pt Spacing Grid */
   --sp-1:  4px;
   --sp-2:  8px;
   --sp-3:  12px;
@@ -26,13 +28,13 @@
   --sp-16: 64px;
 
   /* Type Scale — 1.200 Minor Third ratio
-     11 → 13 → 15 → 18 → 22 → 32px                    */
-  --t-2xs: 11px;  /* badges, legal micro-copy            */
-  --t-xs:  13px;  /* meta, timestamps, secondary labels  */
-  --t-sm:  15px;  /* body copy                           */
-  --t-md:  18px;  /* sub-headings, card titles           */
-  --t-lg:  22px;  /* logo wordmark                       */
-  --t-xl:  32px;  /* hero H1                             */
+     11 → 13 → 15 → 18 → 22 → 32px              */
+  --t-2xs: 11px;
+  --t-xs:  13px;
+  --t-sm:  15px;
+  --t-md:  18px;
+  --t-lg:  22px;
+  --t-xl:  32px;
 
   /* Brand palette */
   --brand:        #1A6EC6;
@@ -49,7 +51,7 @@
   --amber:        #D97706;
   --coral:        #EF4444;
 
-  /* Neutral scale — cool undertone, never mix warm/cool */
+  /* Neutral scale — cool undertone */
   --n-50:  #F8FAFC;
   --n-100: #F1F5F9;
   --n-200: #E2E8F0;
@@ -69,8 +71,7 @@
   --text-muted:     #94A3B8;
   --border:         #E2E8F0;
 
-  /* Elevation — brand-tinted shadows, ascending depth    */
-  /* Rule: higher elevation = larger blur + more offset   */
+  /* Elevation — brand-tinted, ascending depth */
   --elev-1: 0 1px 3px rgba(15,23,42,0.08),
             0 1px 2px rgba(15,23,42,0.04);
   --elev-2: 0 4px 12px rgba(26,110,198,0.08),
@@ -79,17 +80,15 @@
             0 3px 8px  rgba(15,23,42,0.08);
   --elev-4: 0 16px 40px rgba(26,110,198,0.18),
             0 6px  16px rgba(15,23,42,0.10);
-  --elev-5: 0 24px 64px rgba(26,110,198,0.22),
-            0 8px  24px rgba(15,23,42,0.12);
 
-  /* Border radius — nested rule: inner < outer - padding */
-  --rad-xs:   6px;    /* smallest inner elements         */
-  --rad-sm:   10px;   /* internal card buttons, chips    */
-  --rad-md:   14px;   /* secondary CTA button            */
-  --rad-lg:   18px;   /* primary CTA buttons             */
-  --rad-xl:   22px;   /* preview cards                   */
-  --rad-2xl:  32px;   /* hero scallop                    */
-  --rad-pill: 100px;  /* badges                          */
+  /* Border radius — nested rule: inner < outer */
+  --rad-xs:   6px;
+  --rad-sm:   10px;
+  --rad-md:   14px;
+  --rad-lg:   18px;
+  --rad-xl:   22px;
+  --rad-2xl:  32px;
+  --rad-pill: 100px;
 
   /* Motion */
   --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
@@ -132,8 +131,7 @@ body {
 .hero-bg {
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 54%;
-  /* Rich directional gradient — not flat */
+  height: 52%;
   background: linear-gradient(
     162deg,
     #0C3F88 0%,
@@ -144,8 +142,6 @@ body {
   );
   z-index: 0;
 }
-
-/* Scallop transition into white */
 .hero-bg::after {
   content: '';
   position: absolute;
@@ -154,24 +150,19 @@ body {
   background: var(--surface);
   border-radius: var(--rad-2xl) var(--rad-2xl) 0 0;
 }
-
-/* Subtle dot-grid texture */
 .hero-bg::before {
   content: '';
   position: absolute;
   inset: 0;
   background-image: radial-gradient(
-    circle,
-    rgba(255,255,255,0.10) 1px,
-    transparent 1px
+    circle, rgba(255,255,255,0.10) 1px, transparent 1px
   );
   background-size: 22px 22px;
   pointer-events: none;
 }
 
-/* ─── Floating bird decorations ─── */
 @keyframes floatBird {
-  0%,100% { transform: translateY(0)   rotate(0deg);  }
+  0%,100% { transform: translateY(0)    rotate(0deg);  }
   40%     { transform: translateY(-7px) rotate(-3deg); }
   70%     { transform: translateY(-4px) rotate(2deg);  }
 }
@@ -181,15 +172,8 @@ body {
   pointer-events: none;
   z-index: 1;
 }
-.deco-bird-1 {
-  top: 22%; right: 14%;
-  animation: floatBird 7s ease-in-out 0s   infinite;
-}
-.deco-bird-2 {
-  top: 40%; left: 8%;
-  animation: floatBird 9s ease-in-out 2.5s infinite;
-  transform: scaleX(-1);
-}
+.deco-bird-1 { top: 22%; right: 14%; animation: floatBird 7s ease-in-out 0s   infinite; }
+.deco-bird-2 { top: 40%; left: 8%;  animation: floatBird 9s ease-in-out 2.5s infinite; transform: scaleX(-1); }
 
 /* ════════════════════════════════════════════════════
    SCREEN WRAPPER
@@ -200,8 +184,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  /* 24px side padding — on 8pt grid */
-  padding: 0 var(--sp-6) var(--sp-12);
+  padding: 0 var(--sp-6) var(--sp-10);
 }
 
 /* ─── Status bar ─── */
@@ -221,30 +204,19 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* 20px top — on minor grid, sits on hero */
   padding-top: var(--sp-5);
 }
-.logo {
-  display: flex;
-  align-items: center;
-  /* 8px gap between mark and wordmark — on grid */
-  gap: var(--sp-2);
-}
+.logo { display: flex; align-items: center; gap: var(--sp-2); }
 .logo-mark {
-  width: 40px;
-  height: 40px;
+  width: 40px; height: 40px;
   border-radius: var(--rad-sm);
-  /* Glassmorphism — white bg with blur */
   background: rgba(255,255,255,0.18);
   border: 1px solid rgba(255,255,255,0.25);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
 }
 .logo-text {
-  /* t-lg = 22px, tight tracking for large display type */
   font-size: var(--t-lg);
   font-weight: 800;
   color: #FFFFFF;
@@ -255,75 +227,119 @@ body {
 /* ─── Hero headline ─── */
 .headline {
   text-align: center;
-  /* 16px below logo — on grid, related content */
   margin-top: var(--sp-4);
 }
 .headline h1 {
-  /* t-xl = 32px — max type size */
   font-size: var(--t-xl);
   font-weight: 800;
   color: #FFFFFF;
   line-height: 1.15;
-  letter-spacing: -0.03em; /* large type gets tighter */
+  letter-spacing: -0.03em;
 }
 .headline p {
   margin-top: var(--sp-2);
-  /* t-sm = 15px body */
   font-size: var(--t-sm);
-  color: rgba(255,255,255,0.70);
+  /* FIX: Rewritten from feature list → single differentiating benefit */
+  color: rgba(255,255,255,0.72);
   line-height: 1.55;
   font-weight: 400;
 }
 
 /* ════════════════════════════════════════════════════
-   PREVIEW STAGE — Stacked peek layout
+   PREVIEW SECTION
+   FIX: Replaced false-affordance stacked layout with
+   a true swipeable carousel. Dots now reflect real state.
    ════════════════════════════════════════════════════ */
-.preview-stage {
-  position: relative;
-  /* 296px = 37 × 8 ≈ on grid */
-  height: 296px;
-  /* 32px above — on grid, different content section */
+.preview-section {
   margin-top: var(--sp-8);
   flex-shrink: 0;
 }
 
-/* Shared card base */
-.preview-card {
-  position: absolute;
-  border-radius: var(--rad-xl); /* 22px */
-  background: var(--surface);
+/* "How Birda works" section label */
+.preview-eyebrow {
+  text-align: center;
+  font-size: var(--t-2xs);
+  font-weight: 600;
+  color: rgba(255,255,255,0.60);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: var(--sp-3);
+}
+
+/* Carousel container — clips slides */
+.carousel {
+  width: 100%;
   overflow: hidden;
+  touch-action: pan-y; /* allow vertical scroll; horizontal = swipe */
+  cursor: grab;
+}
+.carousel:active { cursor: grabbing; }
+
+/* Sliding track — transition only on transform */
+.carousel-track {
+  display: flex;
+  transition: transform 0.40s var(--ease-out);
   will-change: transform;
 }
 
-/* ────────────────────────────────
-   Community post — back-left, z=1
-   elev-2: lightest shadow (furthest back)
-   ──────────────────────────────── */
-.card-community {
-  width: 224px;
-  top: 16px;      /* on grid: 2 × 8 */
-  left: -8px;     /* slight bleed for depth */
-  transform: rotate(-6deg);
-  z-index: 1;
-  box-shadow: var(--elev-2);
+/* Each slide is full viewport width of the carousel */
+.carousel-slide {
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--sp-2) 0 var(--sp-4);
 }
+
+/* Per-slide benefit caption */
+.slide-caption {
+  margin-top: var(--sp-3);
+  font-size: var(--t-xs);
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.45;
+  padding: 0 var(--sp-8);
+}
+
+/* Feature chip above card — labels which feature this slide shows */
+.slide-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--sp-2);
+  padding: 4px var(--sp-3);
+  background: var(--brand-light);
+  color: var(--brand);
+  border-radius: var(--rad-pill);
+  font-size: var(--t-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ─── Shared card base ─── */
+.preview-card {
+  border-radius: var(--rad-xl);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--elev-3);
+  /* Carousel cards are wider than the old stacked versions */
+  width: 300px;
+}
+
+/* ── Community Card ── */
 .community-header {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  /* 12px top / 12px horizontal / 8px bottom */
   padding: var(--sp-3) var(--sp-3) var(--sp-2);
 }
 .avatar {
-  /* 32px = 4 × 8 — on grid */
-  width: 32px;
-  height: 32px;
+  width: 32px; height: 32px;
   border-radius: 50%;
   background: linear-gradient(135deg, #F97316 0%, #EF4444 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   font-size: var(--t-2xs);
   font-weight: 700;
   color: #FFFFFF;
@@ -349,11 +365,8 @@ body {
   color: var(--text-muted);
   line-height: 1.4;
 }
-.community-photo  { width: 100%; height: 104px; display: block; }
-.community-caption {
-  /* 8px top / 12px sides / 4px bottom */
-  padding: var(--sp-2) var(--sp-3) var(--sp-1);
-}
+.community-photo  { width: 100%; height: 140px; display: block; overflow: hidden; }
+.community-caption { padding: var(--sp-2) var(--sp-3) var(--sp-1); }
 .community-caption p {
   font-size: 11px;
   color: var(--text-primary);
@@ -364,7 +377,6 @@ body {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  /* 8px all sides — internal spacing < external (card padding) ✓ */
   padding: var(--sp-2) var(--sp-3);
   border-top: 1px solid var(--n-100);
 }
@@ -378,52 +390,39 @@ body {
 }
 .action-pill.liked { color: var(--coral); }
 
-/* ────────────────────────────────
-   Map — back-right, z=2
-   elev-3: mid shadow
-   ──────────────────────────────── */
-.card-map {
-  /* 188px = ~23.5 × 8; 204px = 25.5 × 8 */
-  width: 188px;
-  height: 204px;
-  top: 8px;
-  right: -8px;
-  transform: rotate(4.5deg);
-  z-index: 2;
+/* ── Map Card ── */
+.card-map-wrap {
+  width: 300px;
+  border-radius: var(--rad-xl);
+  background: var(--surface);
+  overflow: hidden;
   box-shadow: var(--elev-3);
 }
 .map-body {
   width: 100%;
-  height: 100%;
+  height: 240px;
   position: relative;
   overflow: hidden;
 }
 .map-pill {
   position: absolute;
-  top: var(--sp-2);
-  left: var(--sp-2);
+  top: var(--sp-2); left: var(--sp-2);
   background: rgba(255,255,255,0.96);
-  border-radius: var(--rad-pill); /* pill — nested inside card-xl ✓ */
+  border-radius: var(--rad-pill);
   padding: 4px var(--sp-2);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 10px; font-weight: 700;
   color: var(--text-primary);
   box-shadow: var(--elev-1);
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  display: flex; align-items: center; gap: 4px;
   z-index: 3;
   letter-spacing: -0.01em;
 }
 .map-pin {
   position: absolute;
-  width: 28px;
-  height: 28px;
+  width: 28px; height: 28px;
   border-radius: 50%;
   border: 2.5px solid #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   font-size: 12px;
   box-shadow: 0 2px 8px rgba(15,23,42,0.20);
   z-index: 2;
@@ -432,15 +431,13 @@ body {
 .map-pin-green { background: var(--green); }
 .map-pin-amber { background: var(--amber); }
 
-/* Pulsing "you are here" dot */
 @keyframes pulseRing {
   0%,100% { box-shadow: 0 0 0 4px rgba(26,110,198,0.25), 0 2px 6px rgba(15,23,42,0.20); }
   50%     { box-shadow: 0 0 0 8px rgba(26,110,198,0.10), 0 2px 6px rgba(15,23,42,0.20); }
 }
 .map-you {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  width: 16px; height: 16px;
   border-radius: 50%;
   background: var(--brand);
   border: 3px solid #FFFFFF;
@@ -449,61 +446,48 @@ body {
 }
 .map-count {
   position: absolute;
-  bottom: var(--sp-2);
-  right: var(--sp-2);
+  bottom: var(--sp-2); right: var(--sp-2);
   background: rgba(255,255,255,0.96);
   border-radius: var(--rad-pill);
   padding: 4px 10px;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 10px; font-weight: 700;
   color: var(--brand);
   box-shadow: var(--elev-1);
   z-index: 3;
 }
 
-/* ────────────────────────────────
-   Species — front-centre, z=3
-   elev-4: deepest shadow (closest)
-   ──────────────────────────────── */
-.card-species {
-  width: 168px;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  box-shadow: var(--elev-4);
+/* ── Species Card ── */
+.card-species-wrap {
+  width: 220px;
+  border-radius: var(--rad-xl);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--elev-3);
 }
 .species-img-wrap {
   width: 100%;
-  height: 128px;
+  height: 144px;
   background: linear-gradient(155deg, #E8F5E9 0%, #C8E6C9 60%, #B2DFDB 100%);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  display: flex; align-items: flex-end; justify-content: center;
   overflow: hidden;
   position: relative;
 }
 .species-badge {
   position: absolute;
-  top: var(--sp-2);
-  left: var(--sp-2);
+  top: var(--sp-2); left: var(--sp-2);
   background: var(--green);
   color: #FFFFFF;
-  /* t-2xs = 11px, ALL CAPS needs extra tracking */
   font-size: var(--t-2xs);
   font-weight: 700;
   padding: 3px var(--sp-2);
-  border-radius: var(--rad-pill); /* pill nested inside card-xl ✓ */
+  border-radius: var(--rad-pill);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   line-height: 1;
   z-index: 1;
 }
-.species-svg { width: 108px; height: 108px; }
-.species-info {
-  /* 8px top / 12px sides / 4px bottom */
-  padding: var(--sp-2) var(--sp-3) var(--sp-1);
-}
+.species-svg { width: 120px; height: 120px; }
+.species-info { padding: var(--sp-2) var(--sp-3) var(--sp-1); }
 .species-name {
   font-size: var(--t-xs);
   font-weight: 700;
@@ -520,23 +504,20 @@ body {
   line-height: 1.3;
 }
 .species-stat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   gap: 4px;
-  /* 4px top — fine-tune within component ✓ */
   margin-top: var(--sp-1);
   font-size: 10px;
   color: var(--brand);
   font-weight: 600;
 }
-/* Internal card button — rad-sm(10px) < card rad-xl(22px) ✓ */
+/* FIX: pointer-events: none — this is a demo preview, not live UI.
+   Removes misleading hover/active states that caused user confusion. */
 .species-log-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-1);
-  /* 8px top, 12px sides, 12px bottom */
   margin: var(--sp-2) var(--sp-3) var(--sp-3);
   height: 36px;
   border: 1.5px solid var(--brand);
@@ -545,57 +526,61 @@ body {
   font-weight: 700;
   color: var(--brand);
   background: var(--brand-pale);
-  transition:
-    background 0.15s var(--ease-out),
-    transform  0.10s var(--ease-out);
   letter-spacing: -0.01em;
+  pointer-events: none;   /* demo element — not interactive */
+  cursor: default;
 }
-.species-log-btn:hover  { background: var(--brand-light); }
-.species-log-btn:active { transform: scale(0.97); }
 
 /* ════════════════════════════════════════════════════
-   DOTS INDICATOR
+   DOTS — now control real carousel state
    ════════════════════════════════════════════════════ */
 .dots {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* 8px gap — on grid */
   gap: var(--sp-2);
-  /* 16px top — on grid */
-  margin-top: var(--sp-4);
+  margin-top: var(--sp-3);
 }
 .dot {
   height: 8px;
   border-radius: var(--rad-pill);
   background: var(--n-200);
-  /* Animate only transform-compatible properties */
+  border: none;
+  padding: 0;
+  /* Extend tap target without changing visual size */
+  position: relative;
+  cursor: pointer;
   transition:
     width      0.38s var(--ease-spring),
     background 0.30s var(--ease-out);
 }
+/* Extend tap target to 44px minimum (WCAG 2.5.5) */
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -18px -8px;
+}
 .dot.active { background: var(--brand); }
+.dot:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: var(--rad-pill);
+}
 
 /* ════════════════════════════════════════════════════
    CTA SECTION
    ════════════════════════════════════════════════════ */
 .cta-section {
   margin-top: auto;
-  /* 32px top — on grid, different section */
   padding-top: var(--sp-8);
   display: flex;
   flex-direction: column;
-  /* 12px between elements — internal section spacing ✓ */
   gap: var(--sp-3);
 }
-.cta-eyebrow {
-  text-align: center;
-  font-size: var(--t-xs);
-  color: var(--text-muted);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  margin-bottom: var(--sp-1);
-}
+
+/* FIX: Removed "Get started for free" eyebrow — it implied a
+   paid tier and created unnecessary anxiety. Trust signals are
+   now in the terms copy and button labels themselves. */
 
 /* ─── Primary: Sign in with Apple ─── */
 .btn-apple {
@@ -604,20 +589,15 @@ body {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  /* 52px = 6.5 × 8; both buttons share this height ✓ */
   height: 52px;
   padding: 0 var(--sp-6);
-  /* Near-black with micro-gradient (top 2% lighter) */
   background: linear-gradient(180deg, #1E2A3B 0%, #0F172A 100%);
   color: #FFFFFF;
-  border-radius: var(--rad-lg); /* 18px */
-  font-size: var(--t-md);      /* 18px */
+  border-radius: var(--rad-lg);
+  font-size: var(--t-md);
   font-weight: 600;
   letter-spacing: -0.02em;
-  /* Tinted shadow — brand + near-black */
-  box-shadow:
-    0 4px 16px rgba(15,23,42,0.30),
-    0 1px  4px rgba(15,23,42,0.20);
+  box-shadow: 0 4px 16px rgba(15,23,42,0.30), 0 1px 4px rgba(15,23,42,0.20);
   transition:
     opacity    0.15s var(--ease-out),
     transform  0.12s var(--ease-out),
@@ -626,56 +606,88 @@ body {
 .btn-apple:hover {
   opacity: 0.92;
   transform: translateY(-1px);
-  box-shadow:
-    0 8px 24px rgba(15,23,42,0.30),
-    0 2px  8px rgba(15,23,42,0.20);
+  box-shadow: 0 8px 24px rgba(15,23,42,0.30), 0 2px 8px rgba(15,23,42,0.20);
 }
 .btn-apple:active {
   transform: scale(0.98) translateY(0);
-  box-shadow:
-    0 2px  8px rgba(15,23,42,0.25);
+  box-shadow: 0 2px 8px rgba(15,23,42,0.25);
   opacity: 1;
 }
-.btn-apple:focus-visible {
-  outline: 3px solid var(--brand);
-  outline-offset: 3px;
+.btn-apple:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* ─── Secondary: Continue with email ─── */
+/* FIX: Added universal auth path for non-Apple users (Android, web, no Apple ID) */
+.btn-email {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;  /* same height as Apple btn ✓ */
+  padding: 0 var(--sp-6);
+  background: var(--n-50);
+  color: var(--text-primary);
+  border: 1.5px solid var(--n-200);
+  border-radius: var(--rad-lg);  /* matches Apple btn ✓ */
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: var(--elev-1);
+  transition:
+    background  0.15s var(--ease-out),
+    transform   0.12s var(--ease-out),
+    box-shadow  0.15s var(--ease-out);
 }
+.btn-email:hover {
+  background: var(--n-100);
+  transform: translateY(-1px);
+  box-shadow: var(--elev-2);
+}
+.btn-email:active { transform: scale(0.98); background: var(--n-100); }
+.btn-email:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+/* ─── Terms micro-copy ─── */
+/* FIX: "By signing in" ties consent to the specific action */
+.terms {
+  text-align: center;
+  font-size: var(--t-2xs);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.terms a { color: var(--brand); text-decoration: none; font-weight: 500; }
+.terms a:hover { text-decoration: underline; }
 
 /* ─── OR divider ─── */
 .or-divider {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
+  display: flex; align-items: center; gap: var(--sp-3);
 }
 .or-divider::before,
 .or-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--n-200);
+  content: ''; flex: 1; height: 1px; background: var(--n-200);
 }
 .or-divider span {
   font-size: var(--t-2xs);
   color: var(--text-muted);
   font-weight: 500;
-  letter-spacing: 0.05em; /* ALL CAPS gets extra tracking */
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-/* ─── Secondary: Explore without signing in ─── */
+/* ─── Tertiary: See birds near me ─── */
+/* FIX: Reframed from "Explore without signing in" (limitation-framed)
+   to benefit-led language. Same 52px height for consistent touch targets. */
 .btn-explore {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
   width: 100%;
-  /* Same height as Apple btn ✓ */
   height: 52px;
   padding: 0 var(--sp-6);
   background: transparent;
   color: var(--brand);
   border: 1.5px solid var(--brand);
-  border-radius: var(--rad-lg); /* 18px — matches Apple btn ✓ */
+  border-radius: var(--rad-lg);
   font-size: var(--t-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -689,61 +701,22 @@ body {
   transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(26,110,198,0.15);
 }
-.btn-explore:active {
-  transform: scale(0.98);
-  background: var(--brand-light);
-}
-.btn-explore:focus-visible {
-  outline: 3px solid var(--brand);
-  outline-offset: 3px;
-}
-
-/* ─── Terms micro-copy ─── */
-.terms {
-  text-align: center;
-  font-size: var(--t-2xs);
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-.terms a {
-  color: var(--brand);
-  text-decoration: none;
-  font-weight: 500;
-}
-.terms a:hover { text-decoration: underline; }
+.btn-explore:active { transform: scale(0.98); background: var(--brand-light); }
+.btn-explore:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 
 /* ════════════════════════════════════════════════════
-   ENTRANCE ANIMATIONS
-   GPU-safe: only opacity + transform
-   Easing: ease-out (fast start, gentle landing) ✓
-   Stagger: 60-80ms between elements ✓
+   ENTRANCE ANIMATIONS — GPU-safe (transform + opacity)
+   ease-out: fast arrival, gentle landing ✓
    ════════════════════════════════════════════════════ */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0);    }
 }
-@keyframes cardLeft {
-  from { opacity: 0; transform: rotate(-6deg)  translateX(-28px) translateY(16px); }
-  to   { opacity: 1; transform: rotate(-6deg)  translateX(0)     translateY(0);    }
-}
-@keyframes cardRight {
-  from { opacity: 0; transform: rotate(4.5deg) translateX(28px)  translateY(16px); }
-  to   { opacity: 1; transform: rotate(4.5deg) translateX(0)     translateY(0);    }
-}
-@keyframes cardCenter {
-  from { opacity: 0; transform: translateX(-50%) translateY(24px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0);    }
-}
-
-/* Stagger timing */
-.anim-status  { animation: fadeUp      0.50s var(--ease-out) 0.00s both; }
-.anim-logo    { animation: fadeUp      0.50s var(--ease-out) 0.07s both; }
-.anim-heading { animation: fadeUp      0.55s var(--ease-out) 0.15s both; }
-.anim-card-l  { animation: cardLeft   0.60s var(--ease-out) 0.28s both; }
-.anim-card-r  { animation: cardRight  0.60s var(--ease-out) 0.36s both; }
-.anim-card-c  { animation: cardCenter 0.65s var(--ease-out) 0.44s both; }
-.anim-dots    { animation: fadeUp      0.50s var(--ease-out) 0.56s both; }
-.anim-cta     { animation: fadeUp      0.55s var(--ease-out) 0.64s both; }
+.anim-status  { animation: fadeUp 0.50s var(--ease-out) 0.00s both; }
+.anim-logo    { animation: fadeUp 0.50s var(--ease-out) 0.07s both; }
+.anim-heading { animation: fadeUp 0.55s var(--ease-out) 0.15s both; }
+.anim-stage   { animation: fadeUp 0.60s var(--ease-out) 0.28s both; }
+.anim-cta     { animation: fadeUp 0.55s var(--ease-out) 0.46s both; }
 
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
@@ -759,11 +732,10 @@ body {
 <div id="root"></div>
 
 <script type="text/babel">
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef, useCallback } = React;
 
 /* ════════════════════════════════════════════════════
-   ICON COMPONENTS
-   Consistent: 2px stroke, round caps, same optical size
+   ICONS — 2px stroke, round caps, consistent optical size
    ════════════════════════════════════════════════════ */
 const HeartIcon = ({ filled }) => (
   <svg width="12" height="12" viewBox="0 0 24 24"
@@ -774,7 +746,6 @@ const HeartIcon = ({ filled }) => (
     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
   </svg>
 );
-
 const ChatIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24"
     fill="none" stroke="currentColor"
@@ -783,7 +754,6 @@ const ChatIcon = () => (
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
   </svg>
 );
-
 const PinIcon = ({ color = "currentColor", size = 10 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24"
     fill="none" stroke={color}
@@ -793,7 +763,6 @@ const PinIcon = ({ color = "currentColor", size = 10 }) => (
     <circle cx="12" cy="10" r="3"/>
   </svg>
 );
-
 const PlusIcon = () => (
   <svg width="13" height="13" viewBox="0 0 24 24"
     fill="none" stroke="currentColor"
@@ -803,24 +772,33 @@ const PlusIcon = () => (
     <line x1="5"  y1="12" x2="19" y2="12"/>
   </svg>
 );
-
-const SearchIcon = () => (
+const MapIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24"
     fill="none" stroke="currentColor"
     strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
     aria-hidden="true">
-    <circle cx="11" cy="11" r="8"/>
-    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+    <line x1="9" y1="3" x2="9" y2="18"/>
+    <line x1="15" y1="6" x2="15" y2="21"/>
+  </svg>
+);
+const EmailIcon = () => (
+  <svg width="18" height="14" viewBox="0 0 24 19" fill="none"
+    stroke="currentColor" strokeWidth="2"
+    strokeLinecap="round" strokeLinejoin="round"
+    aria-hidden="true">
+    <rect x="1" y="1" width="22" height="17" rx="3"/>
+    <path d="M1 5l11 7 11-7"/>
   </svg>
 );
 
 /* ════════════════════════════════════════════════════
-   KINGFISHER ILLUSTRATION
-   Community post photo — proper bird scene
+   KINGFISHER ILLUSTRATION — scalable SVG
    ════════════════════════════════════════════════════ */
 const KingfisherScene = () => (
-  <svg width="224" height="104" viewBox="0 0 224 104" fill="none"
-    xmlns="http://www.w3.org/2000/svg"
+  <svg width="100%" height="100%" viewBox="0 0 224 140"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none" xmlns="http://www.w3.org/2000/svg"
     role="img" aria-label="Common Kingfisher perched on a branch over water">
     <defs>
       <linearGradient id="kg-sky" x1="0" y1="0" x2="0" y2="1">
@@ -840,85 +818,52 @@ const KingfisherScene = () => (
         <stop offset="100%" stopColor="#D46018"/>
       </linearGradient>
     </defs>
-
-    {/* Sky */}
-    <rect width="224" height="68" fill="url(#kg-sky)"/>
-    {/* Distant tree line */}
-    <path d="M0 52 Q20 44 40 50 Q55 44 70 50 Q90 42 110 50 L110 68 L0 68Z"
+    <rect width="224" height="90" fill="url(#kg-sky)"/>
+    <path d="M0 68 Q20 60 40 66 Q55 60 70 66 Q90 58 110 66 L110 90 L0 90Z"
       fill="#89C48A" opacity="0.35"/>
-
-    {/* Water */}
-    <rect y="68" width="224" height="36" fill="url(#kg-water)"/>
-    {/* Water shimmer lines */}
-    <path d="M0 74 Q56 70 112 74 Q168 78 224 74"
+    <rect y="90" width="224" height="50" fill="url(#kg-water)"/>
+    <path d="M0 96 Q56 92 112 96 Q168 100 224 96"
       stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" fill="none"/>
-    <path d="M0 82 Q56 78 112 82 Q168 86 224 82"
+    <path d="M0 108 Q56 104 112 108 Q168 112 224 108"
       stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" fill="none"/>
-    <path d="M0 90 Q56 86 112 90 Q168 94 224 90"
-      stroke="rgba(255,255,255,0.10)" strokeWidth="1"   fill="none"/>
-
-    {/* Reeds */}
-    <line x1="175" y1="104" x2="168" y2="28" stroke="#6B9B52" strokeWidth="3" strokeLinecap="round"/>
-    <line x1="186" y1="104" x2="181" y2="38" stroke="#7AAD60" strokeWidth="2.5" strokeLinecap="round"/>
-    <line x1="196" y1="104" x2="193" y2="52" stroke="#6B9B52" strokeWidth="2" strokeLinecap="round"/>
-    {/* Reed heads */}
-    <ellipse cx="168" cy="30" rx="5"  ry="12" fill="#8B6B14" opacity="0.75"/>
-    <ellipse cx="181" cy="40" rx="4"  ry="10" fill="#8B6B14" opacity="0.65"/>
-
-    {/* Branch — main perch */}
-    <path d="M0 61 Q55 56 115 59 Q155 60 224 55"
+    <line x1="175" y1="140" x2="168" y2="40" stroke="#6B9B52" strokeWidth="3" strokeLinecap="round"/>
+    <line x1="186" y1="140" x2="181" y2="52" stroke="#7AAD60" strokeWidth="2.5" strokeLinecap="round"/>
+    <line x1="196" y1="140" x2="193" y2="68" stroke="#6B9B52" strokeWidth="2" strokeLinecap="round"/>
+    <ellipse cx="168" cy="42" rx="5"  ry="12" fill="#8B6B14" opacity="0.75"/>
+    <ellipse cx="181" cy="54" rx="4"  ry="10" fill="#8B6B14" opacity="0.65"/>
+    <path d="M0 81 Q55 76 115 79 Q155 80 224 75"
       stroke="#6B4226" strokeWidth="10" strokeLinecap="round" fill="none"/>
-    <path d="M0 61 Q55 56 115 59 Q155 60 224 55"
+    <path d="M0 81 Q55 76 115 79 Q155 80 224 75"
       stroke="#9B6B3C" strokeWidth="7"  strokeLinecap="round" fill="none"/>
-    {/* Bark texture */}
-    <path d="M28 59 Q33 55 38 59" stroke="#5A3018" strokeWidth="1" fill="none" opacity="0.45"/>
-    <path d="M75 58 Q80 54 85 58" stroke="#5A3018" strokeWidth="1" fill="none" opacity="0.45"/>
-
-    {/* Kingfisher — tail */}
-    <path d="M74 50 Q65 54 62 63 Q67 58 71 54Z" fill="#005F8A"/>
-    {/* Body — back (electric blue) */}
-    <ellipse cx="89" cy="51" rx="17" ry="8"
-      fill="url(#kg-back)" transform="rotate(-15 89 51)"/>
-    {/* Wing detail */}
-    <path d="M79 46 Q89 42 99 47 Q94 51 82 51Z"
-      fill="#004F74" opacity="0.55"/>
-    <path d="M81 45 Q89 41 97 44"
-      stroke="#40D4F5" strokeWidth="0.8" opacity="0.5" fill="none"/>
-    {/* Head */}
-    <ellipse cx="103" cy="46" rx="11" ry="10" fill="url(#kg-back)"/>
-    {/* Cap stripes */}
-    <path d="M95 41 Q103 37 111 41"
+    <path d="M28 79 Q33 75 38 79" stroke="#5A3018" strokeWidth="1" fill="none" opacity="0.45"/>
+    <path d="M75 78 Q80 74 85 78" stroke="#5A3018" strokeWidth="1" fill="none" opacity="0.45"/>
+    <path d="M74 70 Q65 74 62 83 Q67 78 71 74Z" fill="#005F8A"/>
+    <ellipse cx="89" cy="71" rx="17" ry="8"
+      fill="url(#kg-back)" transform="rotate(-15 89 71)"/>
+    <path d="M79 66 Q89 62 99 67 Q94 71 82 71Z" fill="#004F74" opacity="0.55"/>
+    <ellipse cx="103" cy="66" rx="11" ry="10" fill="url(#kg-back)"/>
+    <path d="M95 61 Q103 57 111 61"
       stroke="#00446A" strokeWidth="3" strokeLinecap="round" fill="none"/>
-    <path d="M96 38 Q103 35 111 39"
-      stroke="#00446A" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.5"/>
-    {/* Belly — warm orange */}
-    <ellipse cx="87" cy="55" rx="10" ry="6" fill="url(#kg-belly)"/>
-    {/* White cheek patch */}
-    <ellipse cx="109" cy="49" rx="5" ry="4.5" fill="white" opacity="0.88"/>
-    {/* Eye */}
-    <circle cx="107" cy="45" r="3"   fill="#111"/>
-    <circle cx="106" cy="44" r="1.1" fill="white"/>
-    {/* Dagger beak */}
-    <path d="M113 46 L132 43 L131 47Z" fill="#1A1A1A"/>
-    <path d="M113 46 L132 43" stroke="#444" strokeWidth="0.4" fill="none"/>
-    {/* Feet gripping branch */}
-    <path d="M84 59 L80 63 M84 59 L84 65 M84 59 L88 63"
+    <ellipse cx="87" cy="75" rx="10" ry="6" fill="url(#kg-belly)"/>
+    <ellipse cx="109" cy="69" rx="5" ry="4.5" fill="white" opacity="0.88"/>
+    <circle cx="107" cy="65" r="3"   fill="#111"/>
+    <circle cx="106" cy="64" r="1.1" fill="white"/>
+    <path d="M113 66 L132 63 L131 67Z" fill="#1A1A1A"/>
+    <path d="M84 79 L80 83 M84 79 L84 85 M84 79 L88 83"
       stroke="#7A5B18" strokeWidth="1.5" strokeLinecap="round"/>
-    <path d="M95 60 L91 64 M95 60 L95 66 M95 60 L99 64"
+    <path d="M95 80 L91 84 M95 80 L95 86 M95 80 L99 84"
       stroke="#7A5B18" strokeWidth="1.5" strokeLinecap="round"/>
-
-    {/* Water reflection — diffuse */}
-    <ellipse cx="89" cy="83" rx="19" ry="4" fill="#0077A8" opacity="0.18"/>
+    <ellipse cx="89" cy="108" rx="19" ry="4" fill="#0077A8" opacity="0.18"/>
   </svg>
 );
 
 /* ════════════════════════════════════════════════════
-   MAP SVG
-   OSM-style: beige land, white roads, blue water
+   MAP SVG — scalable OSM-style
    ════════════════════════════════════════════════════ */
 const MapSVG = () => (
-  <svg width="188" height="204" viewBox="0 0 188 204" fill="none"
-    xmlns="http://www.w3.org/2000/svg"
+  <svg width="100%" height="100%" viewBox="0 0 300 240"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none" xmlns="http://www.w3.org/2000/svg"
     role="img" aria-label="Street map showing nearby area">
     <defs>
       <linearGradient id="mp-water" x1="0" y1="0" x2="0" y2="1">
@@ -926,74 +871,46 @@ const MapSVG = () => (
         <stop offset="100%" stopColor="#8BBAD0"/>
       </linearGradient>
     </defs>
-
-    {/* Land base — OSM beige */}
-    <rect width="188" height="204" fill="#EDE9E0"/>
-
-    {/* Park/green areas */}
-    <path d="M0 25 Q28 16 72 38 Q80 52 78 90 Q52 102 22 96 Q-4 85 0 58Z"
+    <rect width="300" height="240" fill="#EDE9E0"/>
+    <path d="M0 30 Q35 20 90 45 Q100 62 96 108 Q65 120 28 115 Q-4 100 0 70Z"
       fill="#C8DFBE"/>
-    <path d="M112 8 Q142 3 162 18 Q172 34 156 50 Q136 56 116 42 Q100 26 112 8Z"
+    <path d="M140 10 Q178 4 205 22 Q215 42 196 62 Q170 68 145 52 Q124 32 140 10Z"
       fill="#C8DFBE"/>
-
-    {/* Water — lower third */}
-    <path d="M0 154 Q47 146 94 154 Q141 162 188 150 L188 204 L0 204Z"
+    <path d="M0 180 Q60 170 120 180 Q180 190 240 175 L300 180 L300 240 L0 240Z"
       fill="url(#mp-water)"/>
-
-    {/* Main E–W arterial */}
-    <rect y="80" width="188" height="16" fill="#F2EFEA"/>
-    <rect y="82" width="188" height="12" fill="#FFFFFF"/>
-    {/* Centre line dashes */}
-    <line x1="0" y1="88" x2="188" y2="88"
-      stroke="#F5CE47" strokeWidth="1" strokeDasharray="14 10" opacity="0.55"/>
-
-    {/* Main N–S road */}
-    <rect x="58" y="0" width="16" height="150" fill="#F2EFEA"/>
-    <rect x="60" y="0" width="12" height="150" fill="#FFFFFF"/>
-
-    {/* Angled road — top right */}
-    <path d="M118 0 L148 80"
-      stroke="#F2EFEA" strokeWidth="16" strokeLinecap="round"/>
-    <path d="M118 0 L148 80"
-      stroke="#FFFFFF"  strokeWidth="12" strokeLinecap="round"/>
-
-    {/* Short connector road */}
-    <rect x="0"  y="118" width="58" height="10" fill="#F2EFEA"/>
-    <rect x="0"  y="119" width="58" height="8"  fill="#FFFFFF"/>
-
-    {/* Roundabout at main junction */}
-    <circle cx="66" cy="88" r="13" fill="#EDE9E0" stroke="#FFFFFF" strokeWidth="3"/>
-    <circle cx="66" cy="88" r="7"  fill="#D8D2C4"/>
-    <circle cx="66" cy="88" r="3"  fill="#C4BEB0"/>
-
-    {/* Building footprints */}
-    <rect x="80"  y="8"   width="32" height="42" rx="2" fill="#CCC5B4" opacity="0.65"/>
-    <rect x="116" y="8"   width="24" height="30" rx="2" fill="#CCC5B4" opacity="0.55"/>
-    <rect x="144" y="8"   width="44" height="36" rx="2" fill="#CCC5B4" opacity="0.50"/>
-    <rect x="80"  y="100" width="46" height="40" rx="2" fill="#CCC5B4" opacity="0.55"/>
-    <rect x="130" y="100" width="58" height="46" rx="2" fill="#CCC5B4" opacity="0.48"/>
-    <rect x="0"   y="8"   width="50" height="66" rx="2" fill="#CCC5B4" opacity="0.55"/>
-    <rect x="0"   y="100" width="50" height="44" rx="2" fill="#CCC5B4" opacity="0.50"/>
-
-    {/* Water surface shimmer */}
-    <path d="M10 172 Q47 165 94 172 Q141 179 178 168"
+    <rect y="96" width="300" height="18" fill="#F2EFEA"/>
+    <rect y="98" width="300" height="14" fill="#FFFFFF"/>
+    <line x1="0" y1="105" x2="300" y2="105"
+      stroke="#F5CE47" strokeWidth="1" strokeDasharray="16 12" opacity="0.55"/>
+    <rect x="74" y="0" width="18" height="178" fill="#F2EFEA"/>
+    <rect x="76" y="0" width="14" height="178" fill="#FFFFFF"/>
+    <path d="M152 0 L190 96" stroke="#F2EFEA" strokeWidth="18" strokeLinecap="round"/>
+    <path d="M152 0 L190 96" stroke="#FFFFFF"  strokeWidth="14" strokeLinecap="round"/>
+    <rect x="0" y="140" width="74" height="12" fill="#F2EFEA"/>
+    <rect x="0" y="141" width="74" height="10" fill="#FFFFFF"/>
+    <circle cx="83" cy="105" r="15" fill="#EDE9E0" stroke="#FFFFFF" strokeWidth="3"/>
+    <circle cx="83" cy="105" r="8"  fill="#D8D2C4"/>
+    <circle cx="83" cy="105" r="3.5" fill="#C4BEB0"/>
+    <rect x="100" y="10" width="40" height="50" rx="2" fill="#CCC5B4" opacity="0.65"/>
+    <rect x="146" y="10" width="30" height="36" rx="2" fill="#CCC5B4" opacity="0.55"/>
+    <rect x="182" y="10" width="56" height="42" rx="2" fill="#CCC5B4" opacity="0.50"/>
+    <rect x="100" y="120" width="58" height="48" rx="2" fill="#CCC5B4" opacity="0.55"/>
+    <rect x="164" y="120" width="74" height="54" rx="2" fill="#CCC5B4" opacity="0.48"/>
+    <rect x="0" y="10" width="64" height="78" rx="2" fill="#CCC5B4" opacity="0.55"/>
+    <rect x="0" y="120" width="64" height="52" rx="2" fill="#CCC5B4" opacity="0.50"/>
+    <path d="M12 204 Q60 196 120 204 Q180 212 228 198"
       stroke="rgba(255,255,255,0.28)" strokeWidth="1.5" fill="none"/>
-    <path d="M10 184 Q47 178 94 184 Q141 190 178 180"
+    <path d="M12 220 Q60 212 120 220 Q180 228 228 214"
       stroke="rgba(255,255,255,0.18)" strokeWidth="1.2" fill="none"/>
-
-    {/* Water label */}
-    <text x="94" y="198" textAnchor="middle"
+    <text x="150" y="234" textAnchor="middle"
       fill="rgba(255,255,255,0.60)"
-      fontSize="8" fontWeight="600" letterSpacing="0.8"
-      fontFamily="-apple-system, sans-serif">
-      ENGLISH CHANNEL
-    </text>
+      fontSize="9" fontWeight="600" letterSpacing="0.8"
+      fontFamily="-apple-system, sans-serif">ENGLISH CHANNEL</text>
   </svg>
 );
 
 /* ════════════════════════════════════════════════════
    MAGPIE ILLUSTRATION
-   Key features: long iridescent tail, bold black/white
    ════════════════════════════════════════════════════ */
 const MagpieSVG = () => (
   <svg viewBox="0 0 108 108" fill="none"
@@ -1007,39 +924,20 @@ const MagpieSVG = () => (
         <stop offset="100%" stopColor="#1D6FD6"/>
       </linearGradient>
     </defs>
-
-    {/* Long graduated tail — key magpie identifier */}
     <path d="M71 66 Q94 72 96 98 Q83 80 73 76Z"       fill="#0F172A"/>
     <path d="M67 68 Q88 77 87 105 Q76 85 67 80Z"      fill="url(#mg-tail)" opacity="0.72"/>
     <path d="M75 65 Q100 68 104 90 Q89 74 77 72Z"     fill="#0F172A"/>
-
-    {/* Mantle / back */}
-    <ellipse cx="54" cy="66" rx="25" ry="15" fill="#0F172A"/>
-
-    {/* White scapulars — large white wing panel */}
+    <ellipse cx="54" cy="66" rx="25" ry="15"           fill="#0F172A"/>
     <path d="M40 58 Q56 52 70 58 Q64 66 46 66Z"       fill="#F1F5F9"/>
-    <path d="M42 56 Q56 50 68 55"
-      stroke="#E2E8F0" strokeWidth="0.8" fill="none"/>
-
-    {/* White belly */}
+    <path d="M42 56 Q56 50 68 55" stroke="#E2E8F0" strokeWidth="0.8" fill="none"/>
     <ellipse cx="49" cy="68" rx="12" ry="8"            fill="#F8FAFC"/>
-
-    {/* Head */}
     <circle cx="32" cy="57" r="13"                     fill="#0F172A"/>
-
-    {/* Eye */}
     <circle cx="27" cy="54" r="3.5"                    fill="#FFFFFF"/>
     <circle cx="26.5" cy="54" r="2"                    fill="#0F172A"/>
     <circle cx="25.7" cy="53.2" r="0.7"               fill="#FFFFFF"/>
-
-    {/* Beak */}
     <path d="M20 57 L11 54 L13 58Z"                    fill="#334155"/>
-    <path d="M20 57 L11 54" stroke="#1E293B" strokeWidth="0.4" fill="none"/>
-
-    {/* Legs */}
     <path d="M48 81 L44 94" stroke="#64748B" strokeWidth="2" strokeLinecap="round"/>
     <path d="M57 81 L61 94" stroke="#64748B" strokeWidth="2" strokeLinecap="round"/>
-    {/* Feet */}
     <path d="M40 94 L44 94 L47 94 M43 94 L43 98"
       stroke="#64748B" strokeWidth="1.5" strokeLinecap="round"/>
     <path d="M57 94 L61 94 L64 94 M61 94 L61 98"
@@ -1048,17 +946,15 @@ const MagpieSVG = () => (
 );
 
 /* ════════════════════════════════════════════════════
-   BRAND MARK (logo icon)
+   BRAND MARK
    ════════════════════════════════════════════════════ */
 const BirdMark = () => (
   <svg width="24" height="22" viewBox="0 0 24 22" fill="none"
     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    {/* Wings in flight */}
     <path d="M12 9 Q8 3 2 6 Q-1 9 1 14"
       stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
     <path d="M12 9 Q16 3 22 6 Q25 9 23 14"
       stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-    {/* Body hint */}
     <path d="M12 9 Q11 15 10 19"
       stroke="white" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.55"/>
   </svg>
@@ -1079,14 +975,12 @@ const AppleLogo = () => (
    ════════════════════════════════════════════════════ */
 const StatusBarIcons = () => (
   <span style={{ display:'flex', gap:'6px', alignItems:'center' }}>
-    {/* Signal bars */}
     <svg width="17" height="12" viewBox="0 0 17 12" fill="white" aria-hidden="true">
       <rect x="0"   y="6"  width="3"   height="6"  rx="0.5"/>
       <rect x="4.7" y="4"  width="3"   height="8"  rx="0.5"/>
       <rect x="9.3" y="2"  width="3"   height="10" rx="0.5"/>
       <rect x="14"  y="0"  width="3"   height="12" rx="0.5" opacity="0.28"/>
     </svg>
-    {/* Wi-Fi */}
     <svg width="16" height="12" viewBox="0 0 16 12" fill="white" aria-hidden="true">
       <circle cx="8" cy="10.5" r="1.5"/>
       <path d="M4.2 6.8C5.5 5.3 6.7 4.6 8 4.6s2.5.7 3.8 2.2"
@@ -1094,7 +988,6 @@ const StatusBarIcons = () => (
       <path d="M1.5 4C3.5 1.8 5.6.5 8 .5s4.5 1.3 6.5 3.5"
         stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.55"/>
     </svg>
-    {/* Battery */}
     <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
       <rect x="0.5" y="0.5" width="21" height="11" rx="2.5"
         stroke="white" strokeOpacity="0.38"/>
@@ -1105,7 +998,7 @@ const StatusBarIcons = () => (
 );
 
 /* ════════════════════════════════════════════════════
-   DECORATIVE BIRD (hero background)
+   DECORATIVE HERO BIRD
    ════════════════════════════════════════════════════ */
 const DecoBird = ({ size = 36 }) => (
   <svg width={size} height={Math.round(size * 0.65)} viewBox="0 0 36 24"
@@ -1120,103 +1013,145 @@ const DecoBird = ({ size = 36 }) => (
 );
 
 /* ════════════════════════════════════════════════════
-   COMMUNITY CARD
+   SLIDE COMPONENTS
    ════════════════════════════════════════════════════ */
-const CommunityCard = () => (
-  <article className="preview-card card-community anim-card-l"
-    aria-label="Community post preview">
-    <div className="community-header">
-      <div className="avatar" aria-hidden="true">JR</div>
-      <div className="community-meta">
-        <div className="community-name">jane_roberts</div>
-        <div className="community-loc">
-          <PinIcon color="#94A3B8" size={9}/>
-          St Leonards · 2m ago
+
+/* Slide 0: Community */
+const CommunitySlide = () => (
+  <div className="carousel-slide">
+    <div className="slide-chip">
+      <HeartIcon filled={false}/> Community
+    </div>
+    <article className="preview-card" aria-label="Community post preview">
+      <div className="community-header">
+        <div className="avatar" aria-hidden="true">JR</div>
+        <div className="community-meta">
+          <div className="community-name">jane_roberts</div>
+          <div className="community-loc">
+            <PinIcon color="#94A3B8" size={9}/>
+            St Leonards · 2m ago
+          </div>
         </div>
       </div>
-    </div>
-    <KingfisherScene className="community-photo"/>
-    <div className="community-caption">
-      <p>Just spotted a <strong>Common Kingfisher</strong> by the canal! First sighting this year 🎉</p>
-    </div>
-    <div className="community-actions">
-      <span className="action-pill liked">
-        <HeartIcon filled={true}/> 24
-      </span>
-      <span className="action-pill">
-        <ChatIcon/> 6
-      </span>
-    </div>
-  </article>
-);
-
-/* ════════════════════════════════════════════════════
-   MAP CARD
-   ════════════════════════════════════════════════════ */
-const MapCard = () => (
-  <div className="preview-card card-map anim-card-r"
-    role="img" aria-label="Map showing nearby bird sightings">
-    <div className="map-body">
-      <MapSVG/>
-
-      <div className="map-pill">
-        <PinIcon color="#1A6EC6" size={9}/>
-        Nearby sightings
+      <div className="community-photo">
+        <KingfisherScene/>
       </div>
-
-      {/* You-are-here — pulsing blue dot */}
-      <div className="map-you" style={{ top:'40%', left:'32%' }}
-        role="presentation" aria-hidden="true"/>
-
-      {/* Bird sighting pins */}
-      <div className="map-pin map-pin-blue"  style={{ top:'16%', left:'16%' }} aria-hidden="true">🐦</div>
-      <div className="map-pin map-pin-green" style={{ top:'10%', right:'20%'}} aria-hidden="true">🦜</div>
-      <div className="map-pin map-pin-amber" style={{ top:'54%', right:'10%'}} aria-hidden="true">🦆</div>
-      <div className="map-pin map-pin-blue"  style={{ top:'64%', left:'14%' }} aria-hidden="true">🐦</div>
-
-      <div className="map-count">14 nearby</div>
-    </div>
+      <div className="community-caption">
+        <p>Just spotted a <strong>Common Kingfisher</strong> by the canal! First sighting this year 🎉</p>
+      </div>
+      <div className="community-actions">
+        <span className="action-pill liked"><HeartIcon filled={true}/> 24</span>
+        <span className="action-pill"><ChatIcon/> 6</span>
+      </div>
+    </article>
+    <p className="slide-caption">Real sightings from real birders, shared as they happen</p>
   </div>
 );
 
-/* ════════════════════════════════════════════════════
-   SPECIES CARD
-   ════════════════════════════════════════════════════ */
-const SpeciesCard = () => (
-  <article className="preview-card card-species anim-card-c"
-    aria-label="Eurasian Magpie species card">
-    <div className="species-img-wrap">
-      <div className="species-badge">Common</div>
-      <MagpieSVG/>
+/* Slide 1: Map */
+const MapSlide = () => (
+  <div className="carousel-slide">
+    <div className="slide-chip">
+      <MapIcon/> Discovery
     </div>
-    <div className="species-info">
-      <div className="species-name">Eurasian Magpie</div>
-      <div className="species-sci">Pica pica</div>
-      <div className="species-stat">
-        <PinIcon color="#1A6EC6" size={9}/>
-        12 spotted nearby
+    <div className="card-map-wrap" role="img" aria-label="Map showing nearby bird sightings">
+      <div className="map-body">
+        <MapSVG/>
+        <div className="map-pill">
+          <PinIcon color="#1A6EC6" size={9}/>
+          Nearby sightings
+        </div>
+        <div className="map-you" style={{ top:'43%', left:'27%' }}
+          role="presentation" aria-hidden="true"/>
+        <div className="map-pin map-pin-blue"  style={{ top:'15%', left:'15%' }} aria-hidden="true">🐦</div>
+        <div className="map-pin map-pin-green" style={{ top:'9%',  right:'18%'}} aria-hidden="true">🦜</div>
+        <div className="map-pin map-pin-amber" style={{ top:'52%', right:'9%' }} aria-hidden="true">🦆</div>
+        <div className="map-pin map-pin-blue"  style={{ top:'64%', left:'12%' }} aria-hidden="true">🐦</div>
+        <div className="map-count">14 nearby</div>
       </div>
     </div>
-    <button className="species-log-btn" aria-label="Log Eurasian Magpie sighting">
-      <PlusIcon/> Log sighting
-    </button>
-  </article>
+    <p className="slide-caption">Every bird spotted near you, pinned live on the map</p>
+  </div>
+);
+
+/* Slide 2: Species / Life List */
+const SpeciesSlide = () => (
+  <div className="carousel-slide">
+    <div className="slide-chip">
+      <PlusIcon/> Life List
+    </div>
+    <article className="card-species-wrap" aria-label="Eurasian Magpie species card">
+      <div className="species-img-wrap">
+        <div className="species-badge">Common</div>
+        <MagpieSVG/>
+      </div>
+      <div className="species-info">
+        <div className="species-name">Eurasian Magpie</div>
+        <div className="species-sci">Pica pica</div>
+        <div className="species-stat">
+          <PinIcon color="#1A6EC6" size={9}/>
+          12 spotted nearby
+        </div>
+      </div>
+      {/* FIX: pointer-events: none — demo element, not interactive */}
+      <div className="species-log-btn" role="presentation" aria-hidden="true">
+        <PlusIcon/> Log sighting
+      </div>
+    </article>
+    <p className="slide-caption">Log each bird you see and build your personal life list</p>
+  </div>
 );
 
 /* ════════════════════════════════════════════════════
    APP
    ════════════════════════════════════════════════════ */
+const SLIDE_COUNT = 3;
+
 const App = () => {
-  const [active, setActive] = useState(0);
+  const [slide, setSlide]   = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [dragX, setDragX]   = useState(null);
+  const timerRef            = useRef(null);
+
+  /* WCAG 2.2.2 FIX: auto-advance pauses when user interacts */
+  const resetTimer = useCallback(() => {
+    clearInterval(timerRef.current);
+    if (!paused) {
+      timerRef.current = setInterval(
+        () => setSlide(s => (s + 1) % SLIDE_COUNT),
+        3200
+      );
+    }
+  }, [paused]);
 
   useEffect(() => {
-    const t = setInterval(() => setActive(s => (s + 1) % 3), 2600);
-    return () => clearInterval(t);
-  }, []);
+    resetTimer();
+    return () => clearInterval(timerRef.current);
+  }, [paused, resetTimer]);
+
+  const goTo   = (i)  => { setSlide(i); setPaused(true); };
+  const goNext = ()   => setSlide(s => Math.min(s + 1, SLIDE_COUNT - 1));
+  const goPrev = ()   => setSlide(s => Math.max(s - 1, 0));
+
+  /* Touch / pointer drag — swipe left/right */
+  const onPointerDown = (e) => {
+    setDragX(e.clientX);
+    setPaused(true);
+  };
+  const onPointerUp = (e) => {
+    if (dragX !== null) {
+      const diff = dragX - e.clientX;
+      if (diff >  40) goNext();
+      if (diff < -40) goPrev();
+    }
+    setDragX(null);
+  };
+
+  const slides = [<CommunitySlide/>, <MapSlide/>, <SpeciesSlide/>];
+  const slideLabels = ["Community post preview", "Map of nearby sightings", "Species life list"];
 
   return (
     <>
-      {/* Hero gradient */}
       <div className="hero-bg" aria-hidden="true">
         <div className="deco-bird deco-bird-1"><DecoBird size={42}/></div>
         <div className="deco-bird deco-bird-2"><DecoBird size={30}/></div>
@@ -1238,60 +1173,103 @@ const App = () => {
           </div>
         </div>
 
-        {/* Headline */}
+        {/* Hero headline
+            FIX: Subtitle rewritten from feature list → single differentiating benefit.
+            "Real birders" distinguishes Birda from algorithmic apps (Merlin, BirdNET).
+        */}
         <div className="headline anim-heading">
           <h1>Discover birds<br/>around you</h1>
-          <p>Join 200k birders. Log sightings, explore<br/>
-             your area &amp; connect with the community.</p>
+          <p>See every bird spotted near you —<br/>by real birders, right now.</p>
         </div>
 
-        {/* Stacked preview cards */}
-        <section className="preview-stage"
-          aria-label="App feature preview">
-          <CommunityCard/>
-          <MapCard/>
-          <SpeciesCard/>
+        {/* Preview carousel
+            FIX: Replaced stacked layout + meaningless dots with a true
+            swipeable carousel. Dots now control and reflect real slide state.
+            Each slide has a clear feature label and benefit caption.
+        */}
+        <section className="preview-section anim-stage"
+          aria-label="App feature preview — swipe to explore">
+          <p className="preview-eyebrow">How Birda works</p>
+
+          <div
+            className="carousel"
+            onPointerDown={onPointerDown}
+            onPointerUp={onPointerUp}
+            onPointerLeave={onPointerUp}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
+            <div
+              className="carousel-track"
+              style={{ transform: `translateX(-${slide * 100}%)` }}
+              aria-live="polite"
+              aria-atomic="true"
+              aria-label={slideLabels[slide]}
+            >
+              {slides.map((s, i) => (
+                <div key={i} role="group"
+                  aria-label={`Slide ${i + 1} of ${SLIDE_COUNT}: ${slideLabels[i]}`}
+                  aria-hidden={i !== slide}>
+                  {s}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Dots — interactive, map to real slides */}
+          <div className="dots" role="tablist" aria-label="Feature slides">
+            {Array.from({ length: SLIDE_COUNT }).map((_, i) => (
+              <button key={i}
+                className={`dot${slide === i ? ' active' : ''}`}
+                style={{ width: slide === i ? '24px' : '8px' }}
+                role="tab"
+                aria-selected={slide === i}
+                aria-label={`Go to slide ${i + 1}: ${slideLabels[i]}`}
+                onClick={() => goTo(i)}
+              />
+            ))}
+          </div>
         </section>
 
-        {/* Dot indicators */}
-        <div className="dots anim-dots"
-          role="tablist" aria-label="Preview slides">
-          {[0,1,2].map(i => (
-            <div key={i}
-              className={`dot${active === i ? ' active' : ''}`}
-              style={{ width: active === i ? '24px' : '8px' }}
-              role="tab"
-              aria-selected={active === i}
-              aria-label={`Preview ${i + 1} of 3`}
-            />
-          ))}
-        </div>
-
-        {/* CTA buttons */}
+        {/* CTA section */}
         <div className="cta-section anim-cta">
-          <p className="cta-eyebrow">Get started for free</p>
 
+          {/* Primary auth: Apple
+              Removed "Get started for free" eyebrow — it implied a paid tier
+              and created unspoken anxiety. */}
           <button className="btn-apple" aria-label="Sign in with Apple">
             <AppleLogo/>
             Sign in with Apple
           </button>
 
-          <div className="or-divider" aria-hidden="true">
-            <span>or</span>
-          </div>
-
-          <button className="btn-explore"
-            aria-label="Explore the Birda app without signing in">
-            <SearchIcon/>
-            Explore without signing in
+          {/* FIX: Added universal auth path — previously Apple-only excluded
+              Android users (~27% UK, higher globally) and anyone without an Apple ID */}
+          <button className="btn-email" aria-label="Continue with your email address">
+            <EmailIcon/>
+            Continue with email
           </button>
 
+          {/* FIX: Terms now tied to the specific action (signing in),
+              not vague "by continuing" */}
           <p className="terms">
-            By continuing you agree to our{' '}
+            By signing in, you agree to our{' '}
             <a href="#" aria-label="Terms of Service">Terms</a>
             {' '}&amp;{' '}
             <a href="#" aria-label="Privacy Policy">Privacy Policy</a>
           </p>
+
+          <div className="or-divider" aria-hidden="true">
+            <span>or</span>
+          </div>
+
+          {/* FIX: Reframed from "Explore without signing in" (limitation-framed)
+              to "See birds near me" — benefit-led language for curious users */}
+          <button className="btn-explore"
+            aria-label="Browse bird sightings near your location without an account">
+            <MapIcon/>
+            See birds near me
+          </button>
+
         </div>
 
       </main>

@@ -62,8 +62,8 @@
   --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Footer CTA height */
-  --footer-h: 156px;
+  /* Footer CTA height — two buttons + microcopy + terms */
+  --footer-h: 178px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -172,7 +172,7 @@ body {
    HERO SECTION
    ════════════════════════════════════════════════════ */
 .hero {
-  padding: var(--sp-2) var(--sp-6) var(--sp-4);
+  padding: var(--sp-3) var(--sp-6) var(--sp-5);
   text-align: center;
 }
 .hero-eyebrow {
@@ -658,6 +658,15 @@ body {
   outline-offset: 3px;
 }
 
+/* Microcopy between the two CTAs */
+.footer-microcopy {
+  text-align: center;
+  font-size: var(--t-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: -2px 0;
+}
+
 /* Terms */
 .footer-terms {
   text-align: center;
@@ -978,7 +987,7 @@ function PlanCard({ type }) {
       {!isFree && <div className="plan-badge">Most popular</div>}
       <div className="plan-header">
         <div className="plan-name">{isFree ? 'Free' : 'Birda+'}</div>
-        <div className="plan-tagline">{isFree ? 'Always free' : '7 days free'}</div>
+        <div className="plan-tagline">{isFree ? 'Always free' : '7 days free, then £2.99/mo'}</div>
       </div>
       <div className="plan-features">
         {features.map((f, i) => {
@@ -1108,38 +1117,11 @@ function App() {
       <div className="scroll-body" role="main">
         {/* Hero */}
         <div className="hero">
-          <div className="hero-eyebrow">
-            <BirdIcon size={12} color="var(--brand)" />
-            Choose your plan
-          </div>
-          <h1 className="hero-title">Start birding,<br />your way</h1>
-          <p className="hero-subtitle">
-            Everything you need is free to start. Birda+ adds the tools that serious birders love.
-          </p>
-        </div>
-
-        {/* Social proof */}
-        <div className="social-proof" role="region" aria-label="Social proof">
-          <div className="social-proof-item">
-            <span className="social-proof-value">400k+</span>
-            <span>birders</span>
-          </div>
-          <div className="social-proof-divider" aria-hidden="true" />
-          <div className="social-proof-item">
-            <div className="star-row" aria-hidden="true">
-              {[1,2,3,4,5].map(n => <StarFilled key={n} size={12} />)}
-            </div>
-            <span className="social-proof-value">4.7</span>
-          </div>
-          <div className="social-proof-divider" aria-hidden="true" />
-          <div className="social-proof-item">
-            <span>No payment today</span>
-          </div>
+          <h1 className="hero-title">Choose your plan</h1>
         </div>
 
         <div className="content-pad">
           {/* Trial timeline */}
-          <div className="section-label">If you start a trial</div>
           <TrialTimeline reminderActive={reminderEnabled} />
           <ReminderToggle enabled={reminderEnabled} onToggle={handleToggleReminder} />
 
@@ -1152,23 +1134,6 @@ function App() {
             </div>
           </div>
 
-          {/* Pricing callout */}
-          <div className="pricing-row" role="note" aria-label="Birda+ pricing">
-            <div className="pricing-option">
-              <div className="pricing-amount">£2.99</div>
-              <div className="pricing-period">per month</div>
-            </div>
-            <div className="pricing-divider" aria-hidden="true" />
-            <div className="pricing-option">
-              <div className="pricing-amount">£24.99</div>
-              <div className="pricing-period">per year</div>
-              <div className="pricing-save-badge">Save 30%</div>
-            </div>
-            <div className="pricing-divider" aria-hidden="true" />
-            <div className="pricing-trial-note">
-              7 days free<br />Cancel any time
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1182,6 +1147,7 @@ function App() {
           <SparkleIcon size={14} color="#FFD700" />
           Start free trial — 7 days on us
         </button>
+        <div className="footer-microcopy">No payment today · Cancel any time</div>
         <button
           className="btn-free"
           onClick={handleFree}

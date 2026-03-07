@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birda – Honest Paywall (Screens 16–18 collapsed)</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+/* ════════════════════════════════════════════════════
+   DESIGN SYSTEM — shared tokens
+   ════════════════════════════════════════════════════ */
+:root {
+  /* 8pt spacing grid */
+  --sp-1:  4px;  --sp-2:  8px;  --sp-3:  12px; --sp-4:  16px;
+  --sp-5:  20px; --sp-6:  24px; --sp-8:  32px;
+  --sp-10: 40px; --sp-12: 48px; --sp-14: 56px; --sp-16: 64px;
+
+  /* 1.200 Minor Third type scale */
+  --t-2xs: 11px; --t-xs: 13px; --t-sm: 15px;
+  --t-md:  18px; --t-lg: 22px; --t-xl: 32px;
+
+  /* Brand palette */
+  --brand:        #1A6EC6;
+  --brand-dark:   #1257A0;
+  --brand-deeper: #0C3F88;
+  --brand-mid:    #2880D8;
+  --brand-light:  #EBF3FC;
+  --brand-pale:   #F4F8FD;
+
+  --green:        #16A34A;
+  --green-dark:   #15803D;
+  --green-light:  #DCFCE7;
+  --green-pale:   #F0FDF4;
+
+  --amber:        #D97706;
+  --amber-light:  #FEF3C7;
+  --amber-pale:   #FFFBEB;
+  --amber-dark:   #92400E;
+
+  --n-50:  #F8FAFC; --n-100: #F1F5F9; --n-200: #E2E8F0;
+  --n-300: #CBD5E1; --n-400: #94A3B8; --n-500: #64748B;
+  --n-600: #475569; --n-700: #334155; --n-800: #1E293B;
+  --n-900: #0F172A;
+
+  --bg:             #EDF2F7;
+  --surface:        #FFFFFF;
+  --text-primary:   #0F172A;
+  --text-secondary: #475569;
+  --text-muted:     #94A3B8;
+  --border:         #E2E8F0;
+
+  --elev-1: 0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.04);
+  --elev-2: 0 4px 12px rgba(26,110,198,0.08), 0 2px 4px rgba(15,23,42,0.06);
+  --elev-3: 0 8px 24px rgba(26,110,198,0.13), 0 3px 8px rgba(15,23,42,0.08);
+  --elev-4: 0 16px 40px rgba(26,110,198,0.18), 0 6px 16px rgba(15,23,42,0.10);
+
+  --rad-xs: 6px;  --rad-sm: 10px; --rad-md: 14px;
+  --rad-lg: 18px; --rad-xl: 22px; --rad-2xl: 32px; --rad-pill: 100px;
+
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Footer CTA height */
+  --footer-h: 156px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button  { font-family: inherit; cursor: pointer; border: none; background: none; }
+a       { color: inherit; }
+svg     { display: block; }
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+               system-ui, sans-serif;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100%;
+  max-width: 390px;
+  min-height: 100vh;
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ════════════════════════════════════════════════════
+   STATUS BAR
+   ════════════════════════════════════════════════════ */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px var(--sp-6) 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+.status-right { display: flex; gap: 6px; align-items: center; }
+
+/* ════════════════════════════════════════════════════
+   APP HEADER
+   ════════════════════════════════════════════════════ */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-6) var(--sp-3);
+  flex-shrink: 0;
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.header-logo-mark {
+  width: 32px; height: 32px;
+  border-radius: var(--rad-sm);
+  background: var(--brand);
+  display: flex; align-items: center; justify-content: center;
+}
+.header-logo-text {
+  font-size: var(--t-lg);
+  font-weight: 800;
+  color: var(--brand);
+  letter-spacing: -0.04em;
+}
+.btn-close {
+  width: 40px; height: 40px;
+  border-radius: var(--rad-pill);
+  background: var(--n-100);
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, transform 0.12s;
+  color: var(--text-secondary);
+}
+.btn-close:hover { background: var(--n-200); }
+.btn-close:active { transform: scale(0.94); }
+
+/* ════════════════════════════════════════════════════
+   SCROLLABLE CONTENT
+   ════════════════════════════════════════════════════ */
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: var(--footer-h);
+  -webkit-overflow-scrolling: touch;
+}
+.content-pad {
+  padding: 0 var(--sp-6);
+}
+
+/* ════════════════════════════════════════════════════
+   HERO SECTION
+   ════════════════════════════════════════════════════ */
+.hero {
+  padding: var(--sp-2) var(--sp-6) var(--sp-4);
+  text-align: center;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-2xs);
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--brand-light);
+  border-radius: var(--rad-pill);
+  padding: 4px 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: var(--sp-3);
+}
+.hero-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: var(--sp-2);
+}
+.hero-subtitle {
+  font-size: var(--t-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Social proof strip */
+.social-proof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-6);
+  background: var(--n-50);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 var(--sp-5);
+}
+.social-proof-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.social-proof-value {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.social-proof-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--n-200);
+}
+.star-row {
+  display: flex;
+  gap: 1px;
+}
+
+/* ════════════════════════════════════════════════════
+   TRIAL TIMELINE
+   ════════════════════════════════════════════════════ */
+.section-label {
+  font-size: var(--t-2xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--sp-3);
+}
+
+.timeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--sp-6);
+}
+/* Connecting line behind nodes */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: calc(17px + 16px); /* node radius + left padding */
+  right: calc(17px + 16px);
+  height: 2px;
+  background: var(--n-200);
+}
+/* Filled progress line — covers Today → Day 5 segment */
+.timeline::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: calc(17px + 16px);
+  width: calc(50% - 17px - 16px + 8px);
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand) 0%, var(--brand-mid) 100%);
+}
+
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  position: relative;
+  flex: 1;
+}
+/* Center the middle step; pin left/right steps */
+.timeline-step:first-child { align-items: flex-start; }
+.timeline-step:last-child  { align-items: flex-end; }
+
+.timeline-node {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition: transform 0.2s var(--ease-spring);
+}
+.timeline-node.active {
+  background: linear-gradient(135deg, var(--brand-mid) 0%, var(--brand) 100%);
+  box-shadow: 0 4px 12px rgba(26,110,198,0.40);
+}
+.timeline-node.upcoming {
+  background: var(--surface);
+  border: 2px solid var(--n-200);
+}
+.timeline-node.warning {
+  background: var(--surface);
+  border: 2px solid var(--amber);
+}
+
+.timeline-day {
+  font-size: var(--t-2xs);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.timeline-node.active   .timeline-day { color: #fff; }
+.timeline-node.upcoming .timeline-day { color: var(--text-muted); }
+.timeline-node.warning  .timeline-day { color: var(--amber); }
+
+.timeline-text {
+  text-align: center;
+}
+.timeline-step:first-child .timeline-text { text-align: left; }
+.timeline-step:last-child  .timeline-text { text-align: right; }
+
+.timeline-event {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.timeline-detail {
+  font-size: var(--t-2xs);
+  color: var(--text-muted);
+  margin-top: 1px;
+  line-height: 1.35;
+}
+.timeline-step:last-child .timeline-event { color: var(--amber-dark); }
+
+/* ════════════════════════════════════════════════════
+   PLAN COMPARISON
+   ════════════════════════════════════════════════════ */
+.plan-section {
+  margin-bottom: var(--sp-4);
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+.plan-card {
+  border-radius: var(--rad-xl);
+  border: 2px solid var(--n-200);
+  overflow: hidden;
+  position: relative;
+  transition: box-shadow 0.2s;
+}
+.plan-card.plan-free {
+  background: var(--surface);
+}
+.plan-card.plan-plus {
+  border-color: var(--brand);
+  box-shadow: var(--elev-2);
+}
+
+.plan-header {
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
+  position: relative;
+}
+.plan-card.plan-free  .plan-header { background: var(--green-pale); }
+.plan-card.plan-plus  .plan-header {
+  background: linear-gradient(135deg, var(--brand-light) 0%, #dceeff 100%);
+}
+
+/* "Most popular" badge on Birda+ */
+.plan-badge {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-mid) 100%);
+  border-radius: 0 var(--rad-xl) 0 var(--rad-md);
+  padding: 4px 10px;
+}
+
+.plan-name {
+  font-size: var(--t-sm);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.plan-card.plan-free  .plan-name { color: var(--green-dark); }
+.plan-card.plan-plus  .plan-name { color: var(--brand-deeper); }
+
+.plan-tagline {
+  font-size: var(--t-2xs);
+  font-weight: 500;
+  margin-top: 1px;
+}
+.plan-card.plan-free  .plan-tagline { color: var(--green); }
+.plan-card.plan-plus  .plan-tagline { color: var(--brand); }
+
+.plan-features {
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feature-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.feature-check {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.feature-check.yes-green { background: var(--green-light); }
+.feature-check.yes-blue  { background: var(--brand-light); }
+.feature-check.no        { background: var(--n-100); }
+
+.feature-name {
+  font-size: var(--t-2xs);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.feature-row.exclusive .feature-name {
+  font-weight: 700;
+  color: var(--brand-dark);
+}
+.feature-row.grayed .feature-name {
+  color: var(--text-muted);
+}
+
+/* Plus-exclusive highlight bar */
+.exclusive-divider {
+  height: 1px;
+  background: var(--brand-light);
+  margin: var(--sp-1) 0;
+}
+
+/* ════════════════════════════════════════════════════
+   PRICING CALLOUT
+   ════════════════════════════════════════════════════ */
+.pricing-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--brand-pale);
+  border: 1px solid var(--brand-light);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--rad-lg);
+  margin-bottom: var(--sp-5);
+}
+.pricing-option {
+  text-align: center;
+}
+.pricing-amount {
+  font-size: var(--t-md);
+  font-weight: 800;
+  color: var(--brand);
+  letter-spacing: -0.02em;
+}
+.pricing-period {
+  font-size: var(--t-2xs);
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+.pricing-save-badge {
+  font-size: var(--t-2xs);
+  font-weight: 700;
+  color: var(--green-dark);
+  background: var(--green-light);
+  border-radius: var(--rad-pill);
+  padding: 2px 8px;
+  margin-top: 3px;
+  display: inline-block;
+}
+.pricing-divider {
+  width: 1px;
+  height: 36px;
+  background: var(--brand-light);
+}
+.pricing-trial-note {
+  font-size: var(--t-xs);
+  color: var(--brand-dark);
+  font-weight: 600;
+  text-align: center;
+  flex: 1;
+  line-height: 1.35;
+}
+
+/* ════════════════════════════════════════════════════
+   STICKY FOOTER CTA
+   ════════════════════════════════════════════════════ */
+.sticky-footer {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: var(--footer-h);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: var(--sp-3) var(--sp-6) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  /* Subtle top blur to fade content behind the footer */
+  box-shadow: 0 -16px 32px rgba(255,255,255,0.96);
+}
+
+/* Primary: Start trial */
+.btn-trial {
+  width: 100%;
+  height: 52px;
+  border-radius: var(--rad-lg);
+  font-size: var(--t-sm);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  background: linear-gradient(160deg, #2880D8 0%, #1A6EC6 55%, #1257A0 100%);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(26,110,198,0.38), 0 1px 3px rgba(15,23,42,0.12);
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  transition: filter 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+.btn-trial:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 6px 22px rgba(26,110,198,0.45), 0 2px 6px rgba(15,23,42,0.14);
+}
+.btn-trial:active { transform: scale(0.98); }
+.btn-trial:focus-visible {
+  outline: 2px solid var(--brand-deeper);
+  outline-offset: 3px;
+}
+
+/* Secondary: Continue free — full size, genuine option */
+.btn-free {
+  width: 100%;
+  height: 52px;
+  border-radius: var(--rad-lg);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--green-dark);
+  background: var(--surface);
+  border: 2px solid var(--green);
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  transition: background 0.15s, transform 0.12s;
+}
+.btn-free:hover { background: var(--green-pale); }
+.btn-free:active { transform: scale(0.98); }
+.btn-free:focus-visible {
+  outline: 2px solid var(--green-dark);
+  outline-offset: 3px;
+}
+
+/* Terms */
+.footer-terms {
+  text-align: center;
+  font-size: var(--t-2xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.footer-terms a {
+  text-decoration: underline;
+  color: var(--text-muted);
+}
+.footer-terms a:hover { color: var(--text-secondary); }
+
+/* ════════════════════════════════════════════════════
+   SUCCESS OVERLAY — after CTA tap
+   ════════════════════════════════════════════════════ */
+.success-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-8);
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  pointer-events: none;
+}
+.success-overlay.visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+.success-icon-wrap {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: var(--sp-5);
+}
+.success-icon-wrap.green-bg {
+  background: var(--green-light);
+  box-shadow: 0 8px 24px rgba(22,163,74,0.28);
+}
+.success-icon-wrap.blue-bg {
+  background: var(--brand-light);
+  box-shadow: 0 8px 24px rgba(26,110,198,0.28);
+}
+.success-headline {
+  font-size: var(--t-lg);
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--sp-2);
+}
+.success-body {
+  font-size: var(--t-sm);
+  color: var(--text-secondary);
+  line-height: 1.55;
+  max-width: 280px;
+  margin: 0 auto var(--sp-8);
+}
+.success-body strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.btn-continue {
+  width: 100%;
+  height: 52px;
+  border-radius: var(--rad-lg);
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  transition: filter 0.15s, transform 0.12s;
+}
+.btn-continue.blue-bg {
+  background: linear-gradient(160deg, #2880D8 0%, #1A6EC6 55%, #1257A0 100%);
+  box-shadow: 0 4px 16px rgba(26,110,198,0.38);
+}
+.btn-continue.green-bg {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+  box-shadow: 0 4px 16px rgba(22,163,74,0.35);
+}
+.btn-continue:hover  { filter: brightness(1.07); }
+.btn-continue:active { transform: scale(0.98); }
+
+/* ════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .success-overlay {
+    transition: opacity 0.15s linear;
+    transform: none !important;
+  }
+  .btn-trial,
+  .btn-free,
+  .btn-close {
+    transition: none;
+  }
+}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+const { useState, useCallback } = React;
+
+/* ── Icons ── */
+const BirdIcon = ({ size = 18, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 7c0-2.2-1.8-4-4-4S8 4.8 8 7"/>
+    <path d="M3 11c0 1.1.9 2 2 2h3l2 5h4l2-5h3c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2h-1L16 5H8L6 7H5C3.9 7 3 7.9 3 9v2z"/>
+    <circle cx="9" cy="10" r="1" fill={color} stroke="none"/>
+  </svg>
+);
+
+const XIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </svg>
+);
+
+const CheckIcon = ({ size = 10, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+);
+
+const MinusIcon = ({ size = 10, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round">
+    <line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+);
+
+const StarFilled = ({ size = 12, color = '#F59E0B' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke="none">
+    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+  </svg>
+);
+
+const SparkleIcon = ({ size = 14, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke="none">
+    <path d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5Z"/>
+    <path d="M19 2L19.8 4.2L22 5L19.8 5.8L19 8L18.2 5.8L16 5L18.2 4.2Z" opacity="0.6"/>
+    <path d="M5 16L5.5 17.5L7 18L5.5 18.5L5 20L4.5 18.5L3 18L4.5 17.5Z" opacity="0.4"/>
+  </svg>
+);
+
+const CheckCircleLargeIcon = ({ size = 36, color = '#16A34A' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+    <polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+);
+
+const ArrowRightIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/>
+    <polyline points="12 5 19 12 12 19"/>
+  </svg>
+);
+
+const BellIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </svg>
+);
+
+const CreditCardIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="1" y="4" width="22" height="16" rx="2"/>
+    <line x1="1" y1="10" x2="23" y2="10"/>
+  </svg>
+);
+
+/* ── Battery Icon ── */
+function BatteryIcon() {
+  return (
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+      <rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" strokeOpacity="0.35"/>
+      <rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/>
+      <path d="M23 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.4"/>
+    </svg>
+  );
+}
+
+/* ════════════════════════════════════════════════════
+   TRIAL TIMELINE
+   ════════════════════════════════════════════════════ */
+function TrialTimeline() {
+  const steps = [
+    {
+      variant: 'active',
+      day: 'Today',
+      event: 'Start trial',
+      detail: 'No charge now',
+      icon: <SparkleIcon size={13} color="#fff" />,
+    },
+    {
+      variant: 'upcoming',
+      day: 'Day 5',
+      event: 'Reminder',
+      detail: 'Email 2 days before',
+      icon: <BellIcon size={13} color="var(--text-muted)" />,
+    },
+    {
+      variant: 'warning',
+      day: 'Day 7',
+      event: '£2.99/mo',
+      detail: 'Only if not cancelled',
+      icon: <CreditCardIcon size={13} color="var(--amber)" />,
+    },
+  ];
+
+  return (
+    <div className="timeline" role="list" aria-label="Trial timeline">
+      {steps.map((s, i) => (
+        <div key={i} className="timeline-step" role="listitem">
+          <div className={`timeline-node ${s.variant}`} aria-hidden="true">
+            {s.icon}
+          </div>
+          <div className="timeline-text">
+            <div className="timeline-event">{s.event}</div>
+            <div className="timeline-detail">{s.detail}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════
+   PLAN COMPARISON
+   ════════════════════════════════════════════════════ */
+const ALL_FEATURES = [
+  { label: 'Log sightings',    free: true,  plus: true  },
+  { label: 'Community feed',   free: true,  plus: true  },
+  { label: 'Nearby map',       free: true,  plus: true  },
+  { label: 'Life list',        free: true,  plus: true  },
+  { label: 'Photo ID assist',  free: false, plus: true  },
+  { label: 'Advanced stats',   free: false, plus: true  },
+  { label: 'Offline mode',     free: false, plus: true  },
+  { label: 'Ad-free',          free: false, plus: true  },
+];
+
+function PlanCard({ type }) {
+  const isFree = type === 'free';
+  const features = ALL_FEATURES;
+  const plusExclusiveStart = features.findIndex(f => !f.free);
+
+  return (
+    <div className={`plan-card plan-${type}`} role="region" aria-label={isFree ? 'Free plan' : 'Birda+ plan'}>
+      {!isFree && <div className="plan-badge">Most popular</div>}
+      <div className="plan-header">
+        <div className="plan-name">{isFree ? 'Free' : 'Birda+'}</div>
+        <div className="plan-tagline">{isFree ? 'Always free' : '7 days free'}</div>
+      </div>
+      <div className="plan-features">
+        {features.map((f, i) => {
+          const included = isFree ? f.free : f.plus;
+          const isExclusive = !isFree && !f.free;
+
+          return (
+            <React.Fragment key={f.label}>
+              {/* Divider before the first exclusive Plus feature */}
+              {isExclusive && i === plusExclusiveStart && (
+                <div className="exclusive-divider" aria-hidden="true" />
+              )}
+              <div className={`feature-row ${isExclusive ? 'exclusive' : ''} ${!included ? 'grayed' : ''}`}>
+                <div
+                  className={`feature-check ${
+                    included
+                      ? (isFree ? 'yes-green' : 'yes-blue')
+                      : 'no'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {included
+                    ? <CheckIcon size={9} color={isFree ? '#16A34A' : '#1A6EC6'} />
+                    : <MinusIcon size={9} color="var(--n-300)" />
+                  }
+                </div>
+                <span className="feature-name">{f.label}</span>
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════
+   SUCCESS OVERLAYS
+   ════════════════════════════════════════════════════ */
+function TrialSuccess({ visible }) {
+  return (
+    <div className={`success-overlay ${visible ? 'visible' : ''}`} aria-live="assertive" aria-atomic="true">
+      <div className="success-icon-wrap blue-bg">
+        <SparkleIcon size={32} color="var(--brand)" />
+      </div>
+      <div className="success-headline">Your trial has started</div>
+      <div className="success-body">
+        You have <strong>7 days free</strong> with full Birda+. We'll send you a reminder on Day 5 — no charge until Day 7.
+      </div>
+      <button className="btn-continue blue-bg" onClick={() => {}}>
+        Start birding
+        <ArrowRightIcon size={16} color="#fff" />
+      </button>
+    </div>
+  );
+}
+
+function FreeSuccess({ visible }) {
+  return (
+    <div className={`success-overlay ${visible ? 'visible' : ''}`} aria-live="assertive" aria-atomic="true">
+      <div className="success-icon-wrap green-bg">
+        <CheckCircleLargeIcon size={36} color="var(--green-dark)" />
+      </div>
+      <div className="success-headline">Welcome to Birda</div>
+      <div className="success-body">
+        Log sightings, explore the map, and build your life list — all free, forever. You can try Birda+ any time from your profile.
+      </div>
+      <button className="btn-continue green-bg" onClick={() => {}}>
+        Start birding
+        <ArrowRightIcon size={16} color="#fff" />
+      </button>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════
+   ROOT APP
+   ════════════════════════════════════════════════════ */
+function App() {
+  const [outcome, setOutcome] = useState(null); // null | 'trial' | 'free'
+
+  const handleTrial = useCallback(() => {
+    setOutcome('trial');
+  }, []);
+
+  const handleFree = useCallback(() => {
+    setOutcome('free');
+  }, []);
+
+  const handleClose = useCallback(() => {
+    /* In a real onboarding flow this would navigate back */
+    setOutcome(null);
+  }, []);
+
+  return (
+    <>
+      {/* Status bar */}
+      <div className="status-bar">
+        <span>9:41</span>
+        <div className="status-right">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor" opacity="0.8">
+            <rect x="0"  y="4"   width="3" height="8"    rx="1"/>
+            <rect x="4"  y="2.5" width="3" height="9.5"  rx="1"/>
+            <rect x="8"  y="1"   width="3" height="11"   rx="1"/>
+            <rect x="12" y="0"   width="3" height="12"   rx="1"/>
+          </svg>
+          <BatteryIcon />
+        </div>
+      </div>
+
+      {/* App header */}
+      <div className="app-header">
+        <div className="header-logo">
+          <div className="header-logo-mark">
+            <BirdIcon size={18} color="#fff" />
+          </div>
+          <span className="header-logo-text">birda</span>
+        </div>
+        <button
+          className="btn-close"
+          aria-label="Close and continue with free"
+          onClick={handleFree}
+        >
+          <XIcon size={16} color="var(--text-secondary)" />
+        </button>
+      </div>
+
+      {/* Scrollable body */}
+      <div className="scroll-body" role="main">
+        {/* Hero */}
+        <div className="hero">
+          <div className="hero-eyebrow">
+            <BirdIcon size={12} color="var(--brand)" />
+            Choose your plan
+          </div>
+          <h1 className="hero-title">Start birding,<br />your way</h1>
+          <p className="hero-subtitle">
+            Everything you need is free to start. Birda+ adds the tools that serious birders love.
+          </p>
+        </div>
+
+        {/* Social proof */}
+        <div className="social-proof" role="region" aria-label="Social proof">
+          <div className="social-proof-item">
+            <span className="social-proof-value">400k+</span>
+            <span>birders</span>
+          </div>
+          <div className="social-proof-divider" aria-hidden="true" />
+          <div className="social-proof-item">
+            <div className="star-row" aria-hidden="true">
+              {[1,2,3,4,5].map(n => <StarFilled key={n} size={12} />)}
+            </div>
+            <span className="social-proof-value">4.7</span>
+          </div>
+          <div className="social-proof-divider" aria-hidden="true" />
+          <div className="social-proof-item">
+            <span>No payment today</span>
+          </div>
+        </div>
+
+        <div className="content-pad">
+          {/* Trial timeline */}
+          <div className="section-label">If you start a trial</div>
+          <TrialTimeline />
+
+          {/* Plan comparison */}
+          <div className="plan-section">
+            <div className="section-label">What's included</div>
+            <div className="plan-grid">
+              <PlanCard type="free" />
+              <PlanCard type="plus" />
+            </div>
+          </div>
+
+          {/* Pricing callout */}
+          <div className="pricing-row" role="note" aria-label="Birda+ pricing">
+            <div className="pricing-option">
+              <div className="pricing-amount">£2.99</div>
+              <div className="pricing-period">per month</div>
+            </div>
+            <div className="pricing-divider" aria-hidden="true" />
+            <div className="pricing-option">
+              <div className="pricing-amount">£24.99</div>
+              <div className="pricing-period">per year</div>
+              <div className="pricing-save-badge">Save 30%</div>
+            </div>
+            <div className="pricing-divider" aria-hidden="true" />
+            <div className="pricing-trial-note">
+              7 days free<br />Cancel any time
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky CTA footer */}
+      <div className="sticky-footer" role="region" aria-label="Plan selection">
+        <button
+          className="btn-trial"
+          onClick={handleTrial}
+          aria-label="Start 7-day free trial of Birda+"
+        >
+          <SparkleIcon size={14} color="#FFD700" />
+          Start free trial — 7 days on us
+        </button>
+        <button
+          className="btn-free"
+          onClick={handleFree}
+          aria-label="Continue with the free plan"
+        >
+          <CheckIcon size={13} color="var(--green-dark)" />
+          Continue with free
+        </button>
+        <div className="footer-terms">
+          By continuing you agree to our{' '}
+          <a href="#" onClick={e => e.preventDefault()}>Terms of use</a>
+          {' '}and{' '}
+          <a href="#" onClick={e => e.preventDefault()}>Privacy policy</a>
+        </div>
+      </div>
+
+      {/* Success overlays */}
+      <TrialSuccess visible={outcome === 'trial'} />
+      <FreeSuccess  visible={outcome === 'free'} />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

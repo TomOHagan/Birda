@@ -283,6 +283,7 @@ body {
   gap: var(--sp-2);
   position: relative;
   flex: 1;
+  transition: opacity 0.25s var(--ease-out);
 }
 /* Center the middle step; pin left/right steps */
 .timeline-step:first-child { align-items: flex-start; }
@@ -339,6 +340,98 @@ body {
   line-height: 1.35;
 }
 .timeline-step:last-child .timeline-event { color: var(--amber-dark); }
+
+/* Day 5 node dims when the user opts out of the reminder */
+.timeline.reminder-off .timeline-step:nth-child(2) {
+  opacity: 0.32;
+}
+
+/* ════════════════════════════════════════════════════
+   REMINDER TOGGLE
+   ════════════════════════════════════════════════════ */
+.reminder-card {
+  border-radius: var(--rad-lg);
+  border: 1.5px solid var(--brand-light);
+  background: var(--brand-pale);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+  transition: background 0.22s var(--ease-out), border-color 0.22s var(--ease-out);
+}
+.reminder-card.off {
+  background: var(--n-50);
+  border-color: var(--n-200);
+}
+.reminder-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.reminder-icon-wrap {
+  width: 36px; height: 36px;
+  border-radius: var(--rad-sm);
+  background: var(--brand-light);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.22s var(--ease-out);
+}
+.reminder-card.off .reminder-icon-wrap { background: var(--n-100); }
+.reminder-text-block {
+  flex: 1;
+  min-width: 0;
+}
+.reminder-label {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.reminder-sub {
+  font-size: var(--t-2xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+  transition: color 0.22s var(--ease-out);
+}
+.reminder-card.off .reminder-sub { color: var(--n-400); }
+
+/* iOS-style toggle — 46 × 26 pill, 20px thumb */
+.toggle-switch {
+  flex-shrink: 0;
+  /* 44px min touch target (Apple HIG / WCAG 2.5.5) */
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--rad-pill);
+}
+.toggle-switch:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.toggle-pill {
+  width: 46px; height: 26px;
+  border-radius: var(--rad-pill);
+  background: var(--brand);
+  position: relative;
+  transition: background 0.22s var(--ease-out);
+  pointer-events: none; /* click handled by parent button */
+}
+.toggle-pill.off { background: var(--n-300); }
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.22), 0 0 0 0.5px rgba(0,0,0,0.04);
+  transition: transform 0.22s var(--ease-spring);
+  transform: translateX(23px); /* ON: thumb at right */
+}
+.toggle-pill.off .toggle-thumb {
+  transform: translateX(3px);  /* OFF: thumb at left */
+}
 
 /* ════════════════════════════════════════════════════
    PLAN COMPARISON
@@ -668,6 +761,13 @@ body {
   .btn-close {
     transition: none;
   }
+  .toggle-pill,
+  .toggle-thumb,
+  .reminder-card,
+  .reminder-icon-wrap,
+  .timeline-step {
+    transition: none;
+  }
 }
   </style>
 </head>
@@ -739,6 +839,16 @@ const BellIcon = ({ size = 16, color = 'currentColor' }) => (
   </svg>
 );
 
+const BellOffIcon = ({ size = 16, color = 'currentColor' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    <path d="M18.63 13A17.89 17.89 0 0 1 18 8"/>
+    <path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/>
+    <path d="M18 8a6 6 0 0 0-9.33-5"/>
+    <line x1="1" y1="1" x2="23" y2="23"/>
+  </svg>
+);
+
 const CreditCardIcon = ({ size = 16, color = 'currentColor' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="1" y="4" width="22" height="16" rx="2"/>
@@ -760,25 +870,25 @@ function BatteryIcon() {
 /* ════════════════════════════════════════════════════
    TRIAL TIMELINE
    ════════════════════════════════════════════════════ */
-function TrialTimeline() {
+function TrialTimeline({ reminderActive }) {
   const steps = [
     {
       variant: 'active',
-      day: 'Today',
       event: 'Start trial',
       detail: 'No charge now',
       icon: <SparkleIcon size={13} color="#fff" />,
     },
     {
       variant: 'upcoming',
-      day: 'Day 5',
       event: 'Reminder',
-      detail: 'Email 2 days before',
-      icon: <BellIcon size={13} color="var(--text-muted)" />,
+      // Detail text reflects whether the user has opted in
+      detail: reminderActive ? 'Email 2 days before' : 'Opted out',
+      icon: reminderActive
+        ? <BellIcon size={13} color="var(--text-muted)" />
+        : <BellOffIcon size={13} color="var(--n-300)" />,
     },
     {
       variant: 'warning',
-      day: 'Day 7',
       event: '£2.99/mo',
       detail: 'Only if not cancelled',
       icon: <CreditCardIcon size={13} color="var(--amber)" />,
@@ -786,7 +896,11 @@ function TrialTimeline() {
   ];
 
   return (
-    <div className="timeline" role="list" aria-label="Trial timeline">
+    <div
+      className={`timeline${reminderActive ? '' : ' reminder-off'}`}
+      role="list"
+      aria-label="Trial timeline"
+    >
       {steps.map((s, i) => (
         <div key={i} className="timeline-step" role="listitem">
           <div className={`timeline-node ${s.variant}`} aria-hidden="true">
@@ -798,6 +912,44 @@ function TrialTimeline() {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════
+   REMINDER TOGGLE COMPONENT
+   ════════════════════════════════════════════════════ */
+function ReminderToggle({ enabled, onToggle }) {
+  return (
+    <div className={`reminder-card${enabled ? '' : ' off'}`}>
+      <div className="reminder-row">
+        <div className="reminder-icon-wrap" aria-hidden="true">
+          {enabled
+            ? <BellIcon    size={18} color="var(--brand)" />
+            : <BellOffIcon size={18} color="var(--n-400)" />
+          }
+        </div>
+        <div className="reminder-text-block">
+          <div className="reminder-label">Remind me before I'm charged</div>
+          <div className="reminder-sub">
+            {enabled
+              ? 'Email on Day\u00a05 — 2 days before trial ends'
+              : 'No reminder — keep an eye on Day\u00a07'
+            }
+          </div>
+        </div>
+        <button
+          className="toggle-switch"
+          role="switch"
+          aria-checked={enabled}
+          aria-label={enabled ? 'Reminder on, tap to turn off' : 'Reminder off, tap to turn on'}
+          onClick={onToggle}
+        >
+          <div className={`toggle-pill${enabled ? '' : ' off'}`}>
+            <div className="toggle-thumb" />
+          </div>
+        </button>
+      </div>
     </div>
   );
 }
@@ -866,7 +1018,7 @@ function PlanCard({ type }) {
 /* ════════════════════════════════════════════════════
    SUCCESS OVERLAYS
    ════════════════════════════════════════════════════ */
-function TrialSuccess({ visible }) {
+function TrialSuccess({ visible, reminderEnabled }) {
   return (
     <div className={`success-overlay ${visible ? 'visible' : ''}`} aria-live="assertive" aria-atomic="true">
       <div className="success-icon-wrap blue-bg">
@@ -874,7 +1026,11 @@ function TrialSuccess({ visible }) {
       </div>
       <div className="success-headline">Your trial has started</div>
       <div className="success-body">
-        You have <strong>7 days free</strong> with full Birda+. We'll send you a reminder on Day 5 — no charge until Day 7.
+        You have <strong>7 days free</strong> with full Birda+.{' '}
+        {reminderEnabled
+          ? <>We'll email you on <strong>Day 5</strong> — no charge until Day 7.</>
+          : <>Your trial ends on <strong>Day 7</strong>. No reminder — we'll only charge if you haven't cancelled.</>
+        }
       </div>
       <button className="btn-continue blue-bg" onClick={() => {}}>
         Start birding
@@ -907,18 +1063,12 @@ function FreeSuccess({ visible }) {
    ════════════════════════════════════════════════════ */
 function App() {
   const [outcome, setOutcome] = useState(null); // null | 'trial' | 'free'
+  const [reminderEnabled, setReminderEnabled] = useState(true); // on by default
 
-  const handleTrial = useCallback(() => {
-    setOutcome('trial');
-  }, []);
-
-  const handleFree = useCallback(() => {
-    setOutcome('free');
-  }, []);
-
-  const handleClose = useCallback(() => {
-    /* In a real onboarding flow this would navigate back */
-    setOutcome(null);
+  const handleTrial = useCallback(() => { setOutcome('trial'); }, []);
+  const handleFree  = useCallback(() => { setOutcome('free');  }, []);
+  const handleToggleReminder = useCallback(() => {
+    setReminderEnabled(prev => !prev);
   }, []);
 
   return (
@@ -990,7 +1140,8 @@ function App() {
         <div className="content-pad">
           {/* Trial timeline */}
           <div className="section-label">If you start a trial</div>
-          <TrialTimeline />
+          <TrialTimeline reminderActive={reminderEnabled} />
+          <ReminderToggle enabled={reminderEnabled} onToggle={handleToggleReminder} />
 
           {/* Plan comparison */}
           <div className="plan-section">
@@ -1048,7 +1199,7 @@ function App() {
       </div>
 
       {/* Success overlays */}
-      <TrialSuccess visible={outcome === 'trial'} />
+      <TrialSuccess visible={outcome === 'trial'} reminderEnabled={reminderEnabled} />
       <FreeSuccess  visible={outcome === 'free'} />
     </>
   );

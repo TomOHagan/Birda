@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Birda+ — Start your free trial</title>
 
-  <!-- Cormorant Garamond (display) + Inter (UI) -->
+  <!-- Rubik (Light 300, Regular 400, Medium 500) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500&display=swap" rel="stylesheet" />
 
   <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
@@ -19,18 +19,27 @@
    TOKENS
 ═══════════════════════════════════════════════════ */
 :root {
-  --paper:          #F7F4EF;
-  --ink:            #1A2E1A;
-  --green-primary:  #2D6A4F;
-  --green-pressed:  #245940; /* darken ~8% */
-  --green-light:    #EAF2EC;
-  --muted:          #6B7B6B;
-  --border:         #D8E4D8;
-  --amber:          #B45309;
-  --amber-bg:       #FEF3C7;
+  --bg:            #FFFFFF;
+  --ink:           #2D3247;
+  --blue-primary:  #1E87FD;
+  --blue-pressed:  #1A72E0;
+  --blue-light:    #C7E1FF;
+  --muted:         #8B93A9;
+  --border:        #D4DCF0;
+  --surface:       #F7F9FF;
 
-  --font-display:   'Cormorant Garamond', Georgia, serif;
-  --font-ui:        'Inter', system-ui, sans-serif;
+  --amber:         #B45309;
+  --amber-bg:      #FEF3C7;
+
+  /* Neutral scale */
+  --n-50:  #F8F9FB;
+  --n-100: #EFF1F6;
+  --n-200: #D8DCE8;
+  --n-300: #B8BECE;
+  --n-800: #2D3247;
+  --n-900: #1A1F30;
+
+  --font-ui: 'Rubik', system-ui, sans-serif;
 
   /* 8pt grid */
   --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
@@ -42,7 +51,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 svg    { display: block; }
 
 :focus-visible {
-  outline: 2px solid var(--green-primary);
+  outline: 2px solid var(--blue-primary);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -50,7 +59,8 @@ svg    { display: block; }
 html, body { height: 100%; }
 body {
   font-family: var(--font-ui);
-  background: #D6D2C8; /* desktop surround */
+  font-weight: 300;
+  background: #CDD3E4; /* desktop surround */
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -62,7 +72,7 @@ body {
 #root {
   width: 390px;
   min-height: 844px;
-  background: var(--paper);
+  background: var(--bg);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -80,7 +90,7 @@ body {
   justify-content: space-between;
   padding: 14px var(--s5) 0;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
   letter-spacing: 0.01em;
   pointer-events: none;
@@ -98,16 +108,37 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════
-   HEADER — wordmark only, not a branding moment
+   HEADER — BIRDA+ logo
 ═══════════════════════════════════════════════════ */
 .header { margin-bottom: var(--s6); }
 
-.wordmark {
+.birda-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  line-height: 1;
+}
+
+.birda-logo-text {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
-  color: var(--muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
+  background: linear-gradient(to right, var(--blue-primary) 0%, #6EB8FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.birda-logo-plus {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 300;
+  background: linear-gradient(to right, #6EB8FF 0%, var(--blue-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-left: 2px;
 }
 
 /* ═══════════════════════════════════════════════════
@@ -116,18 +147,18 @@ body {
 .hero { margin-bottom: var(--s6); }
 
 .headline {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: 28px;
-  font-weight: 400;
+  font-weight: 300;
   color: var(--ink);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   margin-bottom: var(--s2);
 }
 
 .subhead {
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 300;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -136,11 +167,11 @@ body {
    TIMELINE CARD
 ═══════════════════════════════════════════════════ */
 .timeline-card {
-  background: var(--paper);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 8px;
   padding: var(--s5) var(--s4);
-  box-shadow: 0 2px 12px rgba(45,106,79,0.08);
+  box-shadow: 0 2px 12px rgba(30,135,253,0.07);
   margin-bottom: var(--s4);
 }
 
@@ -153,7 +184,7 @@ body {
 /* Connecting line — draws in left-to-right */
 .timeline-track {
   position: absolute;
-  top: 17px; /* half of 36px node */
+  top: 17px;
   left: calc(18px + var(--s2));
   right: calc(18px + var(--s2));
   height: 1px;
@@ -178,12 +209,11 @@ body {
   position: relative;
   z-index: 1;
 
-  /* Staggered entry */
   opacity: 0;
   transform: translateY(8px);
   animation: nodeIn 280ms cubic-bezier(0.22,1,0.36,1) forwards;
 }
-.node-wrap:nth-child(2) { animation-delay: 0ms; }  /* first child after track */
+.node-wrap:nth-child(2) { animation-delay: 0ms; }
 .node-wrap:nth-child(3) { animation-delay: 60ms; }
 .node-wrap:nth-child(4) { animation-delay: 120ms; }
 
@@ -191,7 +221,6 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Dim transition */
 .node-wrap { transition: opacity 0.22s ease-out; }
 .node-wrap.dimmed { opacity: 0.38; }
 
@@ -201,25 +230,29 @@ body {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.node-circle.active   { background: var(--green-primary); }
+.node-circle.active   { background: var(--blue-primary); }
 .node-circle.upcoming {
-  background: var(--paper);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+}
+.node-circle.warning {
+  background: var(--bg);
   border: 1.5px solid var(--border);
 }
 
 .node-day {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
   text-align: center;
 }
-.node-wrap.active-step .node-day { color: var(--green-primary); }
+.node-wrap.active-step .node-day { color: var(--blue-primary); }
 
 .node-event {
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 300;
   color: var(--muted);
   text-align: center;
   line-height: 1.4;
@@ -239,18 +272,15 @@ body {
 
 .toggle-label {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--ink);
   flex: 1;
   line-height: 1.4;
-  /* extend tap target across the row */
   cursor: pointer;
 }
 
-/* Toggle button — pill switch */
 .toggle-btn {
   flex-shrink: 0;
-  /* 44×44 invisible touch target */
   width: 44px;
   height: 44px;
   display: flex;
@@ -260,7 +290,7 @@ body {
   padding: 0;
 }
 .toggle-btn:focus-visible {
-  outline: 2px solid var(--green-primary);
+  outline: 2px solid var(--blue-primary);
   outline-offset: 3px;
 }
 
@@ -271,8 +301,8 @@ body {
   transition: background 0.2s ease-out;
   pointer-events: none;
 }
-.toggle-pill.on  { background: var(--green-primary); }
-.toggle-pill.off { background: var(--border); }
+.toggle-pill.on  { background: var(--blue-primary); }
+.toggle-pill.off { background: var(--n-200); }
 
 .toggle-thumb {
   position: absolute;
@@ -293,7 +323,7 @@ body {
 
 .features-label {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -311,21 +341,21 @@ body {
   align-items: center;
   gap: var(--s3);
   padding: var(--s2) var(--s3);
-  background: var(--green-light);
-  border-radius: 10px;
+  background: var(--blue-light);
+  border-radius: 6px;
 }
 
 .feature-icon {
   flex-shrink: 0;
   width: 32px; height: 32px;
-  border-radius: 8px;
-  background: rgba(45,106,79,0.10);
+  border-radius: 5px;
+  background: rgba(30,135,253,0.14);
   display: flex; align-items: center; justify-content: center;
 }
 
 .feature-text {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--ink);
   line-height: 1.3;
 }
@@ -334,17 +364,40 @@ body {
    SOCIAL PROOF
 ═══════════════════════════════════════════════════ */
 .social-proof {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-  text-align: center;
-  /* Pushes to bottom before CTAs */
   flex: 1;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding-bottom: var(--s5);
 }
+
+.social-proof-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.social-proof-text {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+/* Avatar stack */
+.avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.avatar + .avatar { margin-left: -7px; }
 
 /* ═══════════════════════════════════════════════════
    CTAs
@@ -357,42 +410,75 @@ body {
 
 .btn-primary {
   width: 100%;
-  height: 48px;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 600;
+  height: 50px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
   color: #fff;
-  background: var(--green-primary);
-  box-shadow: 0 4px 16px rgba(45,106,79,0.24);
+  background: var(--blue-primary);
+  box-shadow: 0 4px 18px rgba(30,135,253,0.30);
   display: flex; align-items: center; justify-content: center;
+  gap: var(--s2);
   transition: background 120ms ease-out, transform 120ms ease-out, box-shadow 120ms ease-out;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
 }
 .btn-primary:hover {
-  background: var(--green-pressed);
-  box-shadow: 0 6px 20px rgba(45,106,79,0.32);
+  background: var(--blue-pressed);
+  box-shadow: 0 6px 22px rgba(30,135,253,0.38);
 }
 .btn-primary:active {
-  background: var(--green-pressed);
+  background: var(--blue-pressed);
   transform: scale(0.98);
-  box-shadow: 0 2px 8px rgba(45,106,79,0.18);
+  box-shadow: 0 2px 8px rgba(30,135,253,0.22);
+}
+
+/* BIRDA+ logo inside primary button */
+.btn-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  line-height: 1;
+}
+.btn-logo-text {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  background: linear-gradient(to right, #ffffff 0%, rgba(199,225,255,0.85) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.btn-logo-plus {
+  font-size: 15px;
+  font-weight: 300;
+  background: linear-gradient(to right, rgba(199,225,255,0.85) 0%, rgba(199,225,255,0.55) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-left: 2px;
+}
+.btn-label-suffix {
+  color: rgba(255,255,255,0.9);
+  font-size: 15px;
+  font-weight: 400;
+  margin-left: var(--s2);
 }
 
 .btn-secondary {
   width: 100%;
-  height: 48px;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--green-primary);
+  height: 50px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--blue-primary);
   background: transparent;
-  border: 1.5px solid var(--green-primary);
+  border: 1.5px solid var(--blue-primary);
   display: flex; align-items: center; justify-content: center;
   transition: background 120ms ease-out, transform 120ms ease-out;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
 }
-.btn-secondary:hover  { background: var(--green-light); }
-.btn-secondary:active { background: var(--green-light); transform: scale(0.98); }
+.btn-secondary:hover  { background: rgba(30,135,253,0.05); }
+.btn-secondary:active { background: rgba(30,135,253,0.10); transform: scale(0.98); }
 
 /* ═══════════════════════════════════════════════════
    FOOTNOTE
@@ -400,8 +486,8 @@ body {
 .footnote {
   margin-top: var(--s4);
   font-size: 10px;
-  font-weight: 400;
-  color: var(--muted);
+  font-weight: 300;
+  color: var(--n-300);
   text-align: center;
   line-height: 1.55;
 }
@@ -437,7 +523,7 @@ const CheckIcon = () => (
 
 const BellIcon = ({ muted }) => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-    stroke={muted ? 'var(--border)' : 'var(--muted)'}
+    stroke={muted ? 'var(--n-200)' : 'var(--muted)'}
     strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
     <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -454,10 +540,10 @@ const CalendarIcon = () => (
   </svg>
 );
 
-/* Feature icons */
+/* Feature icons — blue */
 const BinocularsIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-    stroke="var(--green-primary)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    stroke="var(--blue-primary)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="7" cy="15" r="4"/>
     <circle cx="17" cy="15" r="4"/>
     <path d="M7 11V5l5 2 5-2v6"/>
@@ -467,7 +553,7 @@ const BinocularsIcon = () => (
 
 const TrophyIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-    stroke="var(--green-primary)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    stroke="var(--blue-primary)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M8 21h8M12 17v4M17 4h3v5a5 5 0 0 1-3.55 4.77M7 4H4v5a5 5 0 0 0 3.55 4.77"/>
     <path d="M7 4h10v8a5 5 0 0 1-10 0V4z"/>
   </svg>
@@ -475,11 +561,9 @@ const TrophyIcon = () => (
 
 const MapPinIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-    stroke="var(--green-primary)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    stroke="var(--blue-primary)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
     <circle cx="12" cy="10" r="3"/>
-    <line x1="4" y1="22" x2="8" y2="19" strokeDasharray="1.5 2"/>
-    <line x1="20" y1="22" x2="16" y2="19" strokeDasharray="1.5 2"/>
   </svg>
 );
 
@@ -494,12 +578,93 @@ function BatteryIcon() {
   );
 }
 
+/* ── BIRDA+ Logo ── */
+function BirdaPlusLogo() {
+  return (
+    <div className="birda-logo" aria-label="Birda Plus">
+      <span className="birda-logo-text">BIRDA</span>
+      <span className="birda-logo-plus">+</span>
+    </div>
+  );
+}
+
+/* ── Avatars — placeholder illustrated faces ── */
+/* Avatar 1: warm medium skin, dark brown hair */
+const Avatar1 = () => (
+  <svg viewBox="0 0 40 40" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="20" fill="#C68642"/>
+    {/* hair */}
+    <ellipse cx="20" cy="11" rx="10" ry="8" fill="#3B1F0A"/>
+    <rect x="10" y="11" width="20" height="6" fill="#3B1F0A"/>
+    {/* face */}
+    <ellipse cx="20" cy="22" rx="8" ry="9" fill="#C68642"/>
+    {/* eyes */}
+    <ellipse cx="17" cy="20" rx="1.4" ry="1.4" fill="#2D1B0A"/>
+    <ellipse cx="23" cy="20" rx="1.4" ry="1.4" fill="#2D1B0A"/>
+    {/* smile */}
+    <path d="M17 25 Q20 27.5 23 25" stroke="#8B4513" strokeWidth="1" fill="none" strokeLinecap="round"/>
+  </svg>
+);
+
+/* Avatar 2: light skin, auburn hair */
+const Avatar2 = () => (
+  <svg viewBox="0 0 40 40" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="20" fill="#F0C8A0"/>
+    {/* hair */}
+    <ellipse cx="20" cy="10" rx="10.5" ry="8.5" fill="#8B3A14"/>
+    <rect x="10" y="10" width="20" height="7" fill="#8B3A14"/>
+    {/* face */}
+    <ellipse cx="20" cy="22" rx="7.5" ry="8.5" fill="#F0C8A0"/>
+    {/* eyes */}
+    <ellipse cx="17" cy="20" rx="1.3" ry="1.4" fill="#2E4A7A"/>
+    <ellipse cx="23" cy="20" rx="1.3" ry="1.4" fill="#2E4A7A"/>
+    {/* smile */}
+    <path d="M17 25.5 Q20 28 23 25.5" stroke="#C08060" strokeWidth="1" fill="none" strokeLinecap="round"/>
+  </svg>
+);
+
+/* Avatar 3: dark skin, black hair */
+const Avatar3 = () => (
+  <svg viewBox="0 0 40 40" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="20" fill="#6B3A2A"/>
+    {/* hair — natural coil style */}
+    <ellipse cx="20" cy="9" rx="11" ry="9" fill="#1A0A05"/>
+    <rect x="9" y="9" width="22" height="8" fill="#1A0A05"/>
+    {/* face */}
+    <ellipse cx="20" cy="22" rx="8" ry="9" fill="#7D4535"/>
+    {/* eyes */}
+    <ellipse cx="17" cy="20" rx="1.4" ry="1.4" fill="#1A0A05"/>
+    <ellipse cx="23" cy="20" rx="1.4" ry="1.4" fill="#1A0A05"/>
+    {/* smile */}
+    <path d="M17 25.5 Q20 28 23 25.5" stroke="#5A2E1A" strokeWidth="1" fill="none" strokeLinecap="round"/>
+  </svg>
+);
+
+/* Avatar 4: light-medium skin, dark blonde hair */
+const Avatar4 = () => (
+  <svg viewBox="0 0 40 40" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="20" r="20" fill="#E8B88A"/>
+    {/* hair */}
+    <ellipse cx="20" cy="10" rx="10" ry="8" fill="#7A5520"/>
+    <rect x="10" y="10" width="20" height="6" fill="#7A5520"/>
+    {/* bun detail */}
+    <circle cx="20" cy="8" r="4" fill="#7A5520"/>
+    {/* face */}
+    <ellipse cx="20" cy="22" rx="7.5" ry="8.5" fill="#E8B88A"/>
+    {/* eyes */}
+    <ellipse cx="17" cy="20" rx="1.3" ry="1.3" fill="#3D2B1A"/>
+    <ellipse cx="23" cy="20" rx="1.3" ry="1.3" fill="#3D2B1A"/>
+    {/* smile */}
+    <path d="M17 25.5 Q20 28 23 25.5" stroke="#B07040" strokeWidth="1" fill="none" strokeLinecap="round"/>
+  </svg>
+);
+
 /* ── Timeline node ── */
 function TimelineNode({ variant, day, event, dimmed }) {
   return (
     <div className={`node-wrap${variant === 'active' ? ' active-step' : ''}${dimmed ? ' dimmed' : ''}`}>
       <div className={`node-circle ${variant}`}>
-        {variant === 'active'  && <CheckIcon />}
+        {variant === 'active'   && <CheckIcon />}
         {variant === 'upcoming' && <BellIcon muted={dimmed} />}
         {variant === 'warning'  && <CalendarIcon />}
       </div>
@@ -546,7 +711,6 @@ function App() {
   const [reminderOn, setReminderOn] = useState(true);
   const toggleReminder = useCallback(() => setReminderOn(v => !v), []);
 
-  /* Day 5 node content depends on reminder state */
   const day5Event = reminderOn
     ? "We'll remind you before your trial ends"
     : "No reminder set";
@@ -568,9 +732,9 @@ function App() {
       </div>
 
       <div className="screen">
-        {/* Header — wordmark only */}
+        {/* Header — BIRDA+ logo, no plain wordmark */}
         <header className="header">
-          <span className="wordmark">birda</span>
+          <BirdaPlusLogo />
         </header>
 
         {/* Hero */}
@@ -579,7 +743,7 @@ function App() {
           <p className="subhead">No charge until Day&nbsp;7. Cancel any time.</p>
         </div>
 
-        {/* Timeline card — the centrepiece */}
+        {/* Timeline card */}
         <div className="timeline-card">
           <div className="timeline" role="list" aria-label="Trial timeline">
             <div className="timeline-track" aria-hidden="true" />
@@ -615,8 +779,18 @@ function App() {
           </div>
         </div>
 
-        {/* Social proof — quiet, not a banner */}
-        <p className="social-proof">Joined by 400,000 birders</p>
+        {/* Social proof with avatar stack */}
+        <div className="social-proof">
+          <div className="social-proof-inner">
+            <div className="avatar-stack" aria-hidden="true">
+              <div className="avatar"><Avatar1 /></div>
+              <div className="avatar"><Avatar2 /></div>
+              <div className="avatar"><Avatar3 /></div>
+              <div className="avatar"><Avatar4 /></div>
+            </div>
+            <span className="social-proof-text">Joined by 400,000 birders</span>
+          </div>
+        </div>
 
         {/* CTAs */}
         <div className="cta-stack">
@@ -624,7 +798,11 @@ function App() {
             className="btn-primary"
             aria-label="Start my free 7-day Birda+ trial"
           >
-            Start my free trial
+            <span className="btn-logo" aria-hidden="true">
+              <span className="btn-logo-text">BIRDA</span>
+              <span className="btn-logo-plus">+</span>
+            </span>
+            <span className="btn-label-suffix">— Start free trial</span>
           </button>
           <button
             className="btn-secondary"
@@ -634,7 +812,7 @@ function App() {
           </button>
         </div>
 
-        {/* Footnote — legal but human */}
+        {/* Footnote */}
         <p className="footnote">
           Subscription auto-renews at £2.99/month.{' '}
           Cancel any time in Settings.
